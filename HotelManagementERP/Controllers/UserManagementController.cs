@@ -215,6 +215,7 @@ namespace HotelManagementERP.Controllers
                 status = user.IsActive ? "Active" : user.EmailConfirmed ? "Inactive" : "Pending Activation",
                 lastLogin = user.LastLogin?.ToString("MMM dd, yyyy hh:mm tt"),
                 lastLogout = user.LastLogout?.ToString("MMM dd, yyyy hh:mm tt"),
+                passwordChangedDate = user.PasswordChangedDate?.ToString("MMM dd, yyyy hh:mm tt"),
                 createdBy = user.CreatedBy,
                 createdDate = user.CreatedDate.ToString("MMM dd, yyyy hh:mm tt")
             });
@@ -317,6 +318,64 @@ namespace HotelManagementERP.Controllers
                     passwordToken = encodedPasswordToken
                 },
                 Request.Scheme)!;
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SendResetLink(string id)
+        {
+            var user = await _userManager.FindByIdAsync(id);
+
+            if (user == null)
+                return NotFound();
+
+            if (!user.EmailConfirmed)
+            {
+                TempData["Error"] = "This account is not activated yet. The user must activate the account first.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (!user.IsActive)
+            {
+                TempData["Error"] = "Password reset link cannot be sent to a deactivated account.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (string.IsNullOrWhiteSpace(user.Email))
+            {
+                TempData["Error"] = "This user has no email address.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+
+            var encodedToken = WebEncoders.Base64UrlEncode(
+                Encoding.UTF8.GetBytes(token));
+
+            var resetLink = Url.Action(
+                "ResetPassword",
+                "Account",
+                new
+                {
+                    userId = user.Id,
+                    token = encodedToken
+                },
+                Request.Scheme)!;
+
+            try
+            {
+                await _emailService.SendPasswordReset(user.Id, resetLink);
+
+                TempData["Success"] = "Password reset link was sent successfully.";
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "SuperAdmin password reset link failed for user {UserId}.", user.Id);
+
+                TempData["Error"] = "Unable to send password reset link. Please check SMTP settings.";
+            }
+
+            return RedirectToAction(nameof(Index));
         }
     }
 }

@@ -174,6 +174,12 @@
                                                     data-name="@item.FullName">
                                                 <i class="bi bi-person-x me-1"></i>Deactivate
                                             </button>
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-primary send-reset-link"
+                                                    data-id="@item.Id"
+                                                    data-name="@item.FullName">
+                                                <i class="bi bi-envelope-lock me-1"></i>Reset Link
+                                            </button>
                                         }
                                         else
                                         {
@@ -207,6 +213,7 @@
 
 <partial name="_UserDetailsModal" />
 <partial name="_DeactivateModal" />
+<partial name="_SendResetLinkModal" />
 
 @section Scripts {
     <script>
@@ -245,6 +252,7 @@
                 document.getElementById("mStatus").innerText = user.status;
                 document.getElementById("mLastLogin").innerText = user.lastLogin ?? "-";
                 document.getElementById("mLastLogout").innerText = user.lastLogout ?? "-";
+                document.getElementById("mPasswordChangedDate").innerText = user.passwordChangedDate ?? "-";
                 document.getElementById("mCreatedBy").innerText = user.createdBy;
                 document.getElementById("mCreatedDate").innerText = user.createdDate;
 
@@ -252,6 +260,14 @@
                 document.getElementById("mStatus").className = accountStatusClass(user.status);
 
                 new bootstrap.Modal(document.getElementById("userDetailsModal")).show();
+            });
+        });
+        document.querySelectorAll(".send-reset-link").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.getElementById("ResetLinkUserId").value = btn.dataset.id;
+                document.getElementById("ResetLinkUserName").innerText = btn.dataset.name;
+
+                new bootstrap.Modal(document.getElementById("sendResetLinkModal")).show();
             });
         });
 
@@ -263,6 +279,7 @@
                 new bootstrap.Modal(document.getElementById("deactivateModal")).show();
             });
         });
+
     </script>
 }
 

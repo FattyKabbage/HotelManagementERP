@@ -11,7 +11,6 @@ using System.Text;
 
 namespace HotelManagementERP.Controllers
 {
-    [AllowAnonymous]
     public class AccountController : Controller
     {
         private readonly SignInManager<ApplicationUser> _signInManager;
@@ -32,6 +31,7 @@ namespace HotelManagementERP.Controllers
         }
 
         [HttpGet]
+        [AllowAnonymous]
         public IActionResult Login()
         {
             if (User.Identity != null && User.Identity.IsAuthenticated)
@@ -41,6 +41,7 @@ namespace HotelManagementERP.Controllers
         }
 
         [HttpPost]
+        [AllowAnonymous]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginViewModel model)
         {
@@ -69,22 +70,35 @@ namespace HotelManagementERP.Controllers
                 return View(model);
             }
 
+            if (await _userManager.IsLockedOutAsync(user))
+            {
+                ModelState.AddModelError("", "Too many failed login attempts. Please try again after 3 minutes.");
+                return View(model);
+            }
+
             await _signInManager.SignOutAsync();
 
             var result = await _signInManager.PasswordSignInAsync(
                 user.UserName!,
                 model.Password,
                 model.RememberMe,
-                false);
+                lockoutOnFailure: true);
 
             if (result.Succeeded)
             {
                 user.LastLogin = DateTime.Now;
                 user.IsOnDuty = true;
 
+                await _userManager.ResetAccessFailedCountAsync(user);
                 await _userManager.UpdateAsync(user);
 
                 return RedirectToAction("Index", "Dashboard");
+            }
+
+            if (result.IsLockedOut)
+            {
+                ModelState.AddModelError("", "Too many failed login attempts. Please try again after 3 minutes.");
+                return View(model);
             }
 
             ModelState.AddModelError("", "Invalid username or password.");
@@ -93,6 +107,7 @@ namespace HotelManagementERP.Controllers
         }
 
         [HttpGet]
+        [AllowAnonymous]
         public async Task<IActionResult> ActivateAccount(
             string userId,
             string emailToken,
@@ -131,6 +146,7 @@ namespace HotelManagementERP.Controllers
         }
 
         [HttpPost]
+        [AllowAnonymous]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ActivateAccount(ActivateAccountViewModel model)
         {
@@ -176,6 +192,7 @@ namespace HotelManagementERP.Controllers
 
             user.IsActive = true;
             user.IsOnDuty = false;
+            user.PasswordChangedDate = DateTime.Now;
             user.UpdatedDate = DateTime.Now;
             user.UpdatedBy = "Account Activation";
 
@@ -187,12 +204,14 @@ namespace HotelManagementERP.Controllers
         }
 
         [HttpGet]
+        [AllowAnonymous]
         public IActionResult ForgotPassword()
         {
             return View();
         }
 
         [HttpPost]
+        [AllowAnonymous]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
         {
@@ -241,6 +260,7 @@ namespace HotelManagementERP.Controllers
         }
 
         [HttpGet]
+        [AllowAnonymous]
         public async Task<IActionResult> ResetPassword(string userId, string token)
         {
             if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(token))
@@ -267,6 +287,7 @@ namespace HotelManagementERP.Controllers
         }
 
         [HttpPost]
+        [AllowAnonymous]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
         {
@@ -302,6 +323,7 @@ namespace HotelManagementERP.Controllers
                 return View(model);
             }
 
+            user.PasswordChangedDate = DateTime.Now;
             user.UpdatedDate = DateTime.Now;
             user.UpdatedBy = "Password Reset";
 
@@ -312,7 +334,56 @@ namespace HotelManagementERP.Controllers
             return RedirectToAction(nameof(Login));
         }
 
+        [HttpGet]
+        [Authorize]
+        public IActionResult ChangePassword()
+        {
+            return View(new ChangePasswordViewModel());
+        }
+
         [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var user = await _userManager.GetUserAsync(User);
+
+            if (user == null)
+            {
+                TempData["Error"] = "Your session has expired. Please sign in again.";
+                return RedirectToAction(nameof(Login));
+            }
+
+            var result = await _userManager.ChangePasswordAsync(
+                user,
+                model.CurrentPassword,
+                model.NewPassword);
+
+            if (!result.Succeeded)
+            {
+                foreach (var error in result.Errors)
+                    ModelState.AddModelError("", error.Description);
+
+                return View(model);
+            }
+
+            user.PasswordChangedDate = DateTime.Now;
+            user.UpdatedDate = DateTime.Now;
+            user.UpdatedBy = user.UserName;
+
+            await _userManager.UpdateAsync(user);
+            await _signInManager.RefreshSignInAsync(user);
+
+            TempData["Success"] = "Your password has been changed successfully.";
+
+            return RedirectToAction("Index", "Dashboard");
+        }
+
+        [HttpPost]
+        [Authorize]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {

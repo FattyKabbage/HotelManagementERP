@@ -1,0 +1,48 @@
+﻿<div class="modal fade" id="sendResetLinkModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form asp-action="SendResetLink" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title">
+                            <i class="bi bi-envelope-lock me-1"></i>Send Password Reset Link
+                        </h5>
+                        <small class="text-muted">The user will receive an email to reset their password.</small>
+                    </div>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal">
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" id="ResetLinkUserId" name="id" />
+
+                    <div class="usm-danger-box mb-3">
+                        Send a password reset link to
+                        <strong id="ResetLinkUserName"></strong>?
+                    </div>
+
+                    <p class="text-muted mb-0">
+                        The SuperAdmin will not know the user's password. The user must open the email link and set a new password.
+                    </p>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button class="btn btn-primary">
+                        <i class="bi bi-envelope-check me-1"></i>Send Link
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

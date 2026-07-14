@@ -28,6 +28,7 @@ namespace HotelManagementERP.Models.Identity
         public DateTime? LastLogin { get; set; }
 
         public DateTime? LastLogout { get; set; }
+        public DateTime? PasswordChangedDate { get; set; }
 
         public DateTime CreatedDate { get; set; } = DateTime.Now;
 
