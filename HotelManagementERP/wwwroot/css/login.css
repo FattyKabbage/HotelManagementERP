@@ -455,3 +455,38 @@ body {
         font-size: 24px
     }
 }
+.login-modal-icon {
+    width: 76px;
+    height: 76px;
+    margin: 0 auto;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    .login-modal-icon i {
+        font-size: 38px;
+        color: #fff;
+    }
+
+.login-modal-success {
+    background: var(--login-success);
+}
+
+.login-modal-error {
+    background: #C97B63;
+}
+.login-forgot-link,
+.login-inline-link {
+    color: var(--login-primary-dark);
+    font-size: 13px;
+    font-weight: 900;
+    text-decoration: none;
+}
+
+    .login-forgot-link:hover,
+    .login-inline-link:hover {
+        color: var(--login-brown);
+        text-decoration: underline;
+    }

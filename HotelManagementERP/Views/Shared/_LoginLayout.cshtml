@@ -33,5 +33,67 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
+    @{
+        var successMessage = TempData["Success"] as string;
+        var errorMessage = TempData["Error"] as string;
+        var identityErrorMessage = TempData["IdentityError"] as string;
+        var modalMessage = !string.IsNullOrWhiteSpace(successMessage)
+            ? successMessage
+            : !string.IsNullOrWhiteSpace(errorMessage)
+                ? errorMessage
+                : identityErrorMessage;
+
+        var modalType = !string.IsNullOrWhiteSpace(successMessage)
+            ? "success"
+            : "error";
+    }
+
+    @if (!string.IsNullOrWhiteSpace(modalMessage))
+    {
+        <div class="modal fade" id="loginMessageModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow">
+                    <div class="modal-body text-center p-5">
+                        @if (modalType == "success")
+                        {
+                            <div class="login-modal-icon login-modal-success">
+                                <i class="bi bi-check-lg"></i>
+                            </div>
+
+                            <h4 class="mt-3 mb-2">Success</h4>
+                        }
+                        else
+                        {
+                            <div class="login-modal-icon login-modal-error">
+                                <i class="bi bi-exclamation-triangle"></i>
+                            </div>
+
+                            <h4 class="mt-3 mb-2">Notice</h4>
+                        }
+
+                        <p class="text-muted mb-4">
+                            @modalMessage
+                        </p>
+
+                        <button type="button"
+                                class="btn login-submit"
+                                data-bs-dismiss="modal">
+                            Okay
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+            const modal = document.getElementById("loginMessageModal");
+
+            if (!modal) return;
+
+            new bootstrap.Modal(modal).show();
+            });
+        </script>
+    }
 </body>
 </html>

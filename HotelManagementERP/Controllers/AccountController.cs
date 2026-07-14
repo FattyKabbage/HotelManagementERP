@@ -1,5 +1,6 @@
 ﻿using HotelManagementERP.Models;
 using HotelManagementERP.Models.Identity;
+using HotelManagementERP.Services.Email;
 using HotelManagementERP.ViewModel.Account;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -15,13 +16,19 @@ namespace HotelManagementERP.Controllers
     {
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IEmailService _emailService;
+        private readonly ILogger<AccountController> _logger;
 
         public AccountController(
             SignInManager<ApplicationUser> signInManager,
-            UserManager<ApplicationUser> userManager)
+            UserManager<ApplicationUser> userManager,
+            IEmailService emailService,
+            ILogger<AccountController> logger)
         {
             _signInManager = signInManager;
             _userManager = userManager;
+            _emailService = emailService;
+            _logger = logger;
         }
 
         [HttpGet]
@@ -175,6 +182,132 @@ namespace HotelManagementERP.Controllers
             await _userManager.UpdateAsync(user);
 
             TempData["Success"] = "Your account has been activated successfully. You may now sign in.";
+
+            return RedirectToAction(nameof(Login));
+        }
+
+        [HttpGet]
+        public IActionResult ForgotPassword()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var email = model.Email.Trim().ToLowerInvariant();
+
+            var user = await _userManager.FindByEmailAsync(email);
+
+            if (user == null || !user.EmailConfirmed || !user.IsActive)
+            {
+                TempData["Success"] = "If the email exists and the account is active, a password reset link has been sent.";
+                return RedirectToAction(nameof(Login));
+            }
+
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+
+            var encodedToken = WebEncoders.Base64UrlEncode(
+                Encoding.UTF8.GetBytes(token));
+
+            var resetLink = Url.Action(
+                "ResetPassword",
+                "Account",
+                new
+                {
+                    userId = user.Id,
+                    token = encodedToken
+                },
+                Request.Scheme)!;
+
+            try
+            {
+                await _emailService.SendPasswordReset(user.Id, resetLink);
+
+                TempData["Success"] = "If the email exists and the account is active, a password reset link has been sent.";
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Password reset email failed for user {UserId}.", user.Id);
+
+                TempData["Error"] = "Unable to send password reset email. Please contact the system administrator.";
+            }
+
+            return RedirectToAction(nameof(Login));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ResetPassword(string userId, string token)
+        {
+            if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(token))
+            {
+                TempData["Error"] = "Invalid password reset link.";
+                return RedirectToAction(nameof(Login));
+            }
+
+            var user = await _userManager.FindByIdAsync(userId);
+
+            if (user == null)
+            {
+                TempData["Error"] = "Account was not found.";
+                return RedirectToAction(nameof(Login));
+            }
+
+            var model = new ResetPasswordViewModel
+            {
+                UserId = userId,
+                Token = token
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var user = await _userManager.FindByIdAsync(model.UserId);
+
+            if (user == null)
+            {
+                TempData["Error"] = "Account was not found.";
+                return RedirectToAction(nameof(Login));
+            }
+
+            if (!user.EmailConfirmed || !user.IsActive)
+            {
+                TempData["Error"] = "This account is not active.";
+                return RedirectToAction(nameof(Login));
+            }
+
+            var token = DecodeToken(model.Token);
+
+            var result = await _userManager.ResetPasswordAsync(
+                user,
+                token,
+                model.Password);
+
+            if (!result.Succeeded)
+            {
+                foreach (var error in result.Errors)
+                    ModelState.AddModelError("", error.Description);
+
+                return View(model);
+            }
+
+            user.UpdatedDate = DateTime.Now;
+            user.UpdatedBy = "Password Reset";
+
+            await _userManager.UpdateAsync(user);
+
+            TempData["Success"] = "Your password has been reset successfully. You may now sign in.";
 
             return RedirectToAction(nameof(Login));
         }

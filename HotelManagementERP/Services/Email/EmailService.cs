@@ -287,5 +287,108 @@ namespace HotelManagementERP.Services.Email
 
             _logger.LogInformation("Account activation email sent for user {UserId}.", user.Id);
         }
+
+        public async Task SendPasswordReset(string userId, string resetLink)
+        {
+            var user = await _context.Users
+                .FirstOrDefaultAsync(x => x.Id == userId);
+
+            if (user == null)
+            {
+                _logger.LogWarning("Password reset email skipped. User {UserId} was not found.", userId);
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(user.Email))
+            {
+                _logger.LogWarning("Password reset email skipped. Email is missing for user {UserId}.", userId);
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(_settings.SenderEmail))
+                throw new InvalidOperationException("Email sender address is not configured.");
+
+            if (string.IsNullOrWhiteSpace(_settings.AppPassword))
+                throw new InvalidOperationException("Email app password is not configured.");
+
+            if (string.IsNullOrWhiteSpace(_settings.SmtpServer))
+                throw new InvalidOperationException("SMTP server is not configured.");
+
+            var email = new MimeMessage();
+
+            email.From.Add(new MailboxAddress(
+                string.IsNullOrWhiteSpace(_settings.SenderName) ? "Sojourn Hotel" : _settings.SenderName,
+                _settings.SenderEmail));
+
+            email.To.Add(new MailboxAddress(
+                $"{user.FirstName} {user.LastName}",
+                user.Email));
+
+            email.Subject = "Reset Your SOJOURN ERP Password";
+
+            var bodyBuilder = new BodyBuilder
+            {
+                HtmlBody = $@"
+        <div style=""font-family: Arial, Helvetica, sans-serif; background-color: #f7f3ed; padding: 24px; color: #2f2f2f;"">
+            <div style=""max-width: 640px; margin: 0 auto; background-color: #ffffff; border-radius: 14px; overflow: hidden; border: 1px solid #e8dfd3;"">
+                <div style=""background-color: #4E4038; padding: 24px; text-align: center;"">
+                    <h1 style=""margin: 0; color: #ffffff; font-size: 24px;"">SOJOURN ERP</h1>
+                    <p style=""margin: 8px 0 0; color: #e8d7bd; font-size: 14px;"">Password Reset Request</p>
+                </div>
+
+                <div style=""padding: 28px;"">
+                    <p style=""font-size: 15px;"">
+                        Hello <strong>{user.FirstName} {user.LastName}</strong>,
+                    </p>
+
+                    <p style=""font-size: 15px; line-height: 1.7;"">
+                        We received a request to reset your SOJOURN ERP password. Click the button below to create a new password.
+                    </p>
+
+                    <div style=""text-align: center; margin: 28px 0;"">
+                        <a href=""{resetLink}""
+                           style=""display: inline-block; background-color: #C9A56B; color: #ffffff; padding: 14px 24px; border-radius: 12px; text-decoration: none; font-weight: bold;"">
+                            Reset Password
+                        </a>
+                    </div>
+
+                    <p style=""font-size: 13px; color: #888888; line-height: 1.7;"">
+                        If the button does not work, copy and paste this link into your browser:<br />
+                        <span style=""word-break: break-all;"">{resetLink}</span>
+                    </p>
+
+                    <p style=""font-size: 13px; color: #888888;"">
+                        If you did not request this password reset, you can safely ignore this email.
+                    </p>
+                </div>
+
+                <div style=""background-color: #f8f6f3; padding: 16px 24px; text-align: center; border-top: 1px solid #eae3db;"">
+                    <p style=""margin: 0; color: #888888; font-size: 12px;"">
+                        This is an automated password reset email from SOJOURN ERP.
+                    </p>
+                </div>
+            </div>
+        </div>"
+            };
+
+            email.Body = bodyBuilder.ToMessageBody();
+
+            using var smtp = new SmtpClient();
+
+            await smtp.ConnectAsync(
+                _settings.SmtpServer,
+                _settings.Port,
+                SecureSocketOptions.StartTls);
+
+            await smtp.AuthenticateAsync(
+                _settings.SenderEmail,
+                _settings.AppPassword);
+
+            await smtp.SendAsync(email);
+
+            await smtp.DisconnectAsync(true);
+
+            _logger.LogInformation("Password reset email sent for user {UserId}.", user.Id);
+        }
     }
 }
