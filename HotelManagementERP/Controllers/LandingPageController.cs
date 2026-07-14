@@ -385,7 +385,59 @@ namespace HotelManagementERP.Controllers
             {
                 return View();
             }
+
+        [HttpGet]
+        public IActionResult ReservationStatus()
+        {
+            return View(new ReservationStatusSearchViewModel());
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ReservationStatus(ReservationStatusSearchViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var reservationNumber = model.ReservationNumber.Trim().ToUpperInvariant();
+            var email = model.Email.Trim().ToLowerInvariant();
+
+            var reservation = await _context.Reservations
+                .AsNoTracking()
+                .Include(x => x.Guest)
+                .Include(x => x.Room)
+                    .ThenInclude(x => x.RoomType)
+                .FirstOrDefaultAsync(x =>
+                    x.ReservationNumber == reservationNumber &&
+                    x.Guest != null &&
+                    x.Guest.Email.ToLower() == email);
+
+            if (reservation == null)
+            {
+                ModelState.AddModelError(
+                    "",
+                    "No reservation was found using the provided reservation number and email address.");
+
+                return View(model);
+            }
+
+            model.Result = new ReservationStatusResultViewModel
+            {
+                ReservationNumber = reservation.ReservationNumber,
+                GuestName = $"{reservation.Guest!.FirstName} {reservation.Guest.LastName}",
+                RoomType = reservation.Room!.RoomType!.Name,
+                CheckInDate = reservation.CheckInDate,
+                CheckOutDate = reservation.CheckOutDate,
+                ReservationStatus = reservation.Status,
+                PaymentStatus = reservation.PaymentStatus,
+                TotalAmount = reservation.TotalAmount,
+                DownPayment = reservation.DownPayment,
+                CheckInReminder = "Please check in before 2:00 PM on your scheduled check-in date."
+            };
+
+            return View(model);
+        }
+    }
 
 
     }       

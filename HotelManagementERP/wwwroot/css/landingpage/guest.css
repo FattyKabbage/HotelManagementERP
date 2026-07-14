@@ -961,3 +961,296 @@ body {
         height: 210px
     }
 }
+.rsv-status-page {
+    min-height: calc(100vh - 170px);
+    padding: 72px 0;
+    background: radial-gradient(circle at top left, rgba(201, 165, 107, .14), transparent 34%), linear-gradient(180deg, #fff 0%, #F8F6F3 100%);
+}
+
+.rsv-status-card {
+    max-width: 980px;
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid rgba(138, 98, 63, .14);
+    border-radius: 30px;
+    padding: 38px;
+    box-shadow: 0 22px 55px rgba(0, 0, 0, .08);
+}
+
+.rsv-status-header {
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto 30px;
+}
+
+    .rsv-status-header span {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 18px;
+        border-radius: 999px;
+        background: rgba(201, 165, 107, .14);
+        border: 1px solid rgba(201, 165, 107, .28);
+        color: #8A623F;
+        font-size: 13px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: .08em;
+        margin-bottom: 16px;
+    }
+
+    .rsv-status-header h2 {
+        margin: 0;
+        color: #2F2F2F;
+        font-size: clamp(30px, 4vw, 46px);
+        font-weight: 900;
+        letter-spacing: -.04em;
+    }
+
+    .rsv-status-header p {
+        margin: 14px 0 0;
+        color: #777;
+        font-size: 15px;
+    }
+
+.rsv-status-form {
+    background: #F8F6F3;
+    border: 1px solid rgba(138, 98, 63, .12);
+    border-radius: 24px;
+    padding: 24px;
+}
+
+.rsv-validation {
+    margin-bottom: 14px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.rsv-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.rsv-form-field label {
+    display: block;
+    color: #4E4038;
+    font-size: 13px;
+    font-weight: 900;
+    margin-bottom: 8px;
+}
+
+.rsv-input-shell {
+    position: relative;
+}
+
+    .rsv-input-shell i {
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #8A623F;
+        font-size: 18px;
+        z-index: 2;
+    }
+
+    .rsv-input-shell .form-control {
+        height: 54px;
+        border-radius: 16px;
+        padding-left: 48px;
+        border: 1px solid rgba(138, 98, 63, .20);
+        background: #fff;
+        color: #2F2F2F;
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+        .rsv-input-shell .form-control:focus {
+            border-color: #C9A56B;
+            box-shadow: 0 0 0 .22rem rgba(201, 165, 107, .18);
+        }
+
+.rsv-submit-btn {
+    width: 100%;
+    height: 56px;
+    margin-top: 20px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #C9A56B, #D3A15D);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: 0 14px 28px rgba(201, 165, 107, .30);
+}
+
+    .rsv-submit-btn:hover {
+        color: #fff;
+        transform: translateY(-1px);
+        box-shadow: 0 18px 34px rgba(201, 165, 107, .38);
+    }
+
+.rsv-result-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(138, 98, 63, .25), transparent);
+    margin: 32px 0;
+}
+
+.rsv-result-card {
+    background: linear-gradient(180deg, #fff 0%, #FDFBF8 100%);
+    border: 1px solid rgba(138, 98, 63, .14);
+    border-radius: 26px;
+    padding: 28px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, .05);
+}
+
+.rsv-result-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+    .rsv-result-head span {
+        color: #8A623F;
+        font-size: 12px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: .08em;
+    }
+
+    .rsv-result-head h4 {
+        margin: 6px 0 0;
+        color: #2F2F2F;
+        font-size: 26px;
+        font-weight: 900;
+        letter-spacing: -.03em;
+    }
+
+.rsv-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 110px;
+    border-radius: 999px;
+    padding: 9px 16px;
+    font-size: 12px;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+.rsv-pill-success {
+    background: rgba(111, 143, 114, .14);
+    color: #6F8F72;
+}
+
+.rsv-pill-warning {
+    background: rgba(211, 161, 93, .17);
+    color: #8A623F;
+}
+
+.rsv-pill-danger {
+    background: rgba(201, 123, 99, .16);
+    color: #C97B63;
+}
+
+.rsv-pill-muted {
+    background: rgba(168, 162, 158, .18);
+    color: #6c757d;
+}
+
+.rsv-result-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.rsv-result-item {
+    background: #F8F6F3;
+    border: 1px solid rgba(138, 98, 63, .10);
+    border-radius: 18px;
+    padding: 16px;
+}
+
+    .rsv-result-item small {
+        display: block;
+        color: #888;
+        font-size: 11px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        margin-bottom: 6px;
+    }
+
+    .rsv-result-item strong {
+        display: block;
+        color: #2F2F2F;
+        font-size: 15px;
+        font-weight: 900;
+    }
+
+.rsv-text-success {
+    color: #6F8F72 !important;
+}
+
+.rsv-text-warning {
+    color: #D3A15D !important;
+}
+
+.rsv-text-danger {
+    color: #C97B63 !important;
+}
+
+.rsv-reminder-box {
+    margin-top: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: rgba(201, 165, 107, .14);
+    border: 1px solid rgba(201, 165, 107, .28);
+    color: #4E4038;
+    border-radius: 18px;
+    padding: 16px 18px;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+    .rsv-reminder-box i {
+        color: #C9A56B;
+        font-size: 20px;
+        margin-top: 1px;
+    }
+
+@media (max-width: 991px) {
+    .rsv-result-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767px) {
+    .rsv-status-page {
+        padding: 44px 0;
+    }
+
+    .rsv-status-card {
+        padding: 24px;
+        border-radius: 24px;
+    }
+
+    .rsv-form-grid,
+    .rsv-result-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .rsv-result-head {
+        flex-direction: column;
+    }
+
+    .rsv-submit-btn {
+        height: 52px;
+    }
+}

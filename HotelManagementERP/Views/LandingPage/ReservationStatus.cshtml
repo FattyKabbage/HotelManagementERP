@@ -1,0 +1,177 @@
+﻿@model HotelManagementERP.ViewModel.LandingPage.ReservationStatusSearchViewModel
+
+@{
+    ViewData["Title"] = "Check Reservation Status";
+    Layout = "~/Views/Shared/_GuestLayout.cshtml";
+}
+
+<section class="rsv-status-page">
+    <div class="container">
+        <div class="rsv-status-card">
+            <div class="rsv-status-header">
+                <span>
+                    <i class="bi bi-calendar-check"></i>
+                    Reservation Status
+                </span>
+
+                <h2>Check your reservation.</h2>
+
+                <p>
+                    Enter your reservation number and email address to securely view your reservation status.
+                </p>
+            </div>
+
+            <form asp-action="ReservationStatus"
+                  method="post"
+                  class="rsv-status-form"
+                  autocomplete="off">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="rsv-validation text-danger"></div>
+
+                <div class="rsv-form-grid">
+                    <div class="rsv-form-field">
+                        <label asp-for="ReservationNumber">
+                            Reservation Number
+                        </label>
+
+                        <div class="rsv-input-shell">
+                            <i class="bi bi-search"></i>
+
+                            <input asp-for="ReservationNumber"
+                                   class="form-control"
+                                   maxlength="30"
+                                   placeholder="Example: RSV-20260715123000"
+                                   autocomplete="off" />
+                        </div>
+
+                        <span asp-validation-for="ReservationNumber"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="rsv-form-field">
+                        <label asp-for="Email">
+                            Email Address
+                        </label>
+
+                        <div class="rsv-input-shell">
+                            <i class="bi bi-envelope"></i>
+
+                            <input asp-for="Email"
+                                   class="form-control"
+                                   maxlength="100"
+                                   placeholder="Email used for reservation"
+                                   autocomplete="off" />
+                        </div>
+
+                        <span asp-validation-for="Email"
+                              class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <button type="submit"
+                        class="btn rsv-submit-btn">
+                    <i class="bi bi-shield-check"></i>
+                    Check Reservation
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+            </form>
+
+            @if (Model.Result != null)
+            {
+                <div class="rsv-result-divider"></div>
+
+                <div class="rsv-result-card">
+                    <div class="rsv-result-head">
+                        <div>
+                            <span>Reservation Found</span>
+                            <h4>@Model.Result.ReservationNumber</h4>
+                        </div>
+
+                        <strong class="@ReservationStatusClass(Model.Result.ReservationStatus)">
+                            @Model.Result.ReservationStatus
+                        </strong>
+                    </div>
+
+                    <div class="rsv-result-grid">
+                        <div class="rsv-result-item">
+                            <small>Guest</small>
+                            <strong>@Model.Result.GuestName</strong>
+                        </div>
+
+                        <div class="rsv-result-item">
+                            <small>Room Type</small>
+                            <strong>@Model.Result.RoomType</strong>
+                        </div>
+
+                        <div class="rsv-result-item">
+                            <small>Check-In Date</small>
+                            <strong>@Model.Result.CheckInDate.ToString("MMM dd, yyyy")</strong>
+                        </div>
+
+                        <div class="rsv-result-item">
+                            <small>Check-Out Date</small>
+                            <strong>@Model.Result.CheckOutDate.ToString("MMM dd, yyyy")</strong>
+                        </div>
+
+                        <div class="rsv-result-item">
+                            <small>Payment Status</small>
+                            <strong class="@PaymentStatusClass(Model.Result.PaymentStatus)">
+                                @Model.Result.PaymentStatus
+                            </strong>
+                        </div>
+
+                        <div class="rsv-result-item">
+                            <small>Downpayment</small>
+                            <strong>₱@Model.Result.DownPayment.ToString("N2")</strong>
+                        </div>
+                    </div>
+
+                    <div class="rsv-reminder-box">
+                        <i class="bi bi-info-circle"></i>
+                        <span>@Model.Result.CheckInReminder</span>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+@functions {
+    private static string ReservationStatusClass(string status)
+    {
+        status = status?.ToLower() ?? "";
+
+        if (status.Contains("confirmed") || status.Contains("approved"))
+            return "rsv-pill rsv-pill-success";
+
+        if (status.Contains("pending"))
+            return "rsv-pill rsv-pill-warning";
+
+        if (status.Contains("cancelled") || status.Contains("rejected"))
+            return "rsv-pill rsv-pill-danger";
+
+        return "rsv-pill rsv-pill-muted";
+    }
+
+    private static string PaymentStatusClass(string status)
+    {
+        status = status?.ToLower() ?? "";
+
+        if (status.Contains("paid"))
+            return "rsv-text-success";
+
+        if (status.Contains("pending"))
+            return "rsv-text-warning";
+
+        if (status.Contains("failed") || status.Contains("unpaid"))
+            return "rsv-text-danger";
+
+        return "";
+    }
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
