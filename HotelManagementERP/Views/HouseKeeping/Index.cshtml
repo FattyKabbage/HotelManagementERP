@@ -1,0 +1,165 @@
+﻿@model HotelManagementERP.ViewModel.Housekeeping.HousekeepingDashboardViewModel
+
+@{
+    ViewData["Title"] = "Housekeeping Dashboard";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="hkp-page">
+    <div class="hkp-toolbar">
+        <div>
+            <h2>Housekeeping Dashboard</h2>
+            <p>Manage room inspections, cleaning tasks, and housekeeping assignments.</p>
+        </div>
+    </div>
+
+    <div class="hkp-kpi-row">
+        <div class="hkp-kpi-card">
+            <div class="hkp-kpi-left">
+                <div class="hkp-kpi-icon hm-brown">
+                    <i class="bi bi-search"></i>
+                </div>
+                <div>
+                    <span class="hkp-kpi-title">Pending Inspection</span>
+                    <small class="hkp-kpi-sub">Rooms awaiting inspection</small>
+                </div>
+            </div>
+            <div class="hkp-kpi-value">@Model.PendingInspection</div>
+        </div>
+
+        <div class="hkp-kpi-card">
+            <div class="hkp-kpi-left">
+                <div class="hkp-kpi-icon hm-gold">
+                    <i class="bi bi-bucket"></i>
+                </div>
+                <div>
+                    <span class="hkp-kpi-title">Cleaning</span>
+                    <small class="hkp-kpi-sub">Rooms currently cleaning</small>
+                </div>
+            </div>
+            <div class="hkp-kpi-value">@Model.Cleaning</div>
+        </div>
+
+        <div class="hkp-kpi-card">
+            <div class="hkp-kpi-left">
+                <div class="hkp-kpi-icon hm-green">
+                    <i class="bi bi-check2-circle"></i>
+                </div>
+                <div>
+                    <span class="hkp-kpi-title">Completed</span>
+                    <small class="hkp-kpi-sub">Finished housekeeping tasks</small>
+                </div>
+            </div>
+            <div class="hkp-kpi-value">@Model.Completed</div>
+        </div>
+
+        <div class="hkp-kpi-card">
+            <div class="hkp-kpi-left">
+                <div class="hkp-kpi-icon hm-red">
+                    <i class="bi bi-list-task"></i>
+                </div>
+                <div>
+                    <span class="hkp-kpi-title">Total Tasks</span>
+                    <small class="hkp-kpi-sub">All assigned tasks</small>
+                </div>
+            </div>
+            <div class="hkp-kpi-value">@Model.TotalTasks</div>
+        </div>
+    </div>
+
+    <div class="hkp-card hm-card">
+        <div class="hkp-card-header">
+            <div>
+                <h5><i class="bi bi-broom me-1"></i>My Assigned Tasks</h5>
+                <small>@Model.Tasks.Count housekeeping task(s) found.</small>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table hkp-table js-paged-table" data-page-size="8">
+                <thead>
+                    <tr>
+                        <th>Guest</th>
+                        <th>Room</th>
+                        <th>Assigned Date</th>
+                        <th>Status</th>
+                        <th>Damage</th>
+                        <th width="120">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.Tasks.Any())
+                    {
+                        foreach (var item in Model.Tasks)
+                        {
+                            <tr data-row>
+                                <td class="fw-semibold">@item.GuestName</td>
+                                <td>@item.RoomNumber</td>
+                                <td>@item.AssignedDate.ToString("MMM dd, yyyy hh:mm tt")</td>
+                                <td><span class="@TaskStatusClass(item.Status)">@StatusText(item.Status)</span></td>
+                                <td><span class="@DamageStatusClass(item.HasDamage)">@DamageText(item.HasDamage)</span></td>
+                                <td>
+                                    <div class="hkp-actions">
+                                        <a asp-action="Details"
+                                           asp-route-id="@item.Id"
+                                           class="btn btn-sm btn-outline-info hkp-btn-icon"
+                                           title="Details">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6">
+                                <div class="hkp-empty">
+                                    <i class="bi bi-check-circle fs-1 text-success"></i>
+                                    <h5 class="mt-3">No assigned housekeeping tasks.</h5>
+                                    <p class="mb-0">You're all caught up for now.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="dashboard-pager" data-dashboard-pager></div>
+    </div>
+</div>
+
+@functions {
+    private static string StatusText(string status)
+    {
+        if (status == "Cleaning") return "Cleaning";
+        if (status == "Completed") return "Completed";
+        return "Pending";
+    }
+
+    private static string TaskStatusClass(string status)
+    {
+        status = status?.ToLower() ?? "";
+
+        if (status.Contains("completed"))
+            return "hkp-status hkp-success";
+
+        if (status.Contains("cleaning"))
+            return "hkp-status hkp-primary";
+
+        if (status.Contains("pending") || status.Contains("inspection"))
+            return "hkp-status hkp-warning";
+
+        return "hkp-status hkp-muted";
+    }
+
+    private static string DamageText(bool hasDamage) => hasDamage ? "Damage Found" : "No Damage";
+
+    private static string DamageStatusClass(bool hasDamage)
+    {
+        return hasDamage ? "hkp-status hkp-danger" : "hkp-status hkp-success";
+    }
+}

@@ -1,0 +1,272 @@
+﻿@model HotelManagementERP.ViewModel.Housekeeping.HousekeepingDetailsViewModel
+
+@{
+    ViewData["Title"] = "Housekeeping Details";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="hkp-page">
+    <div class="hkp-toolbar">
+        <div>
+            <h2>Housekeeping Details</h2>
+            <p>Inspect room condition, record damage, and update cleaning progress.</p>
+        </div>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back
+        </a>
+    </div>
+
+    <div class="hkp-detail-grid">
+        <div class="hkp-card hkp-detail-card hkp-tone-task">
+            <div class="hkp-card-header">
+                <div>
+                    <h5><i class="bi bi-list-task"></i>Task Information</h5>
+                    <small>Assigned housekeeping task details.</small>
+                </div>
+                <span class="@TaskStatusClass(Model.Status)">@Model.Status</span>
+            </div>
+
+            <div class="hkp-info-grid">
+                <div class="hkp-info-item">
+                    <small>Guest</small>
+                    <strong>@Model.GuestName</strong>
+                </div>
+
+                <div class="hkp-info-item">
+                    <small>Room</small>
+                    <strong>@Model.RoomNumber</strong>
+                </div>
+
+                <div class="hkp-info-item">
+                    <small>Assigned Housekeeper</small>
+                    <strong>@Model.AssignedHousekeeper</strong>
+                </div>
+
+                <div class="hkp-info-item">
+                    <small>Assigned Date</small>
+                    <strong>@Model.AssignedDate.ToString("MMM dd, yyyy hh:mm tt")</strong>
+                </div>
+
+                <div class="hkp-info-item hkp-info-full">
+                    <small>Status</small>
+                    <strong class="@TaskStatusClass(Model.Status)">@Model.Status</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="hkp-card hkp-detail-card hkp-tone-room">
+            <div class="hkp-card-header">
+                <div>
+                    <h5><i class="bi bi-door-open"></i>Room Readiness</h5>
+                    <small>Inspection and damage status before room release.</small>
+                </div>
+            </div>
+
+            <div class="hkp-info-grid">
+                <div class="hkp-info-item">
+                    <small>Inspection</small>
+                    <strong class="@InspectionStatusClass(Model.InspectionCompleted)">
+                        @(Model.InspectionCompleted ? "Completed" : "Pending")
+                    </strong>
+                </div>
+
+                <div class="hkp-info-item">
+                    <small>Damage</small>
+                    <strong class="@DamageStatusClass(Model.HasDamage)">
+                        @(Model.HasDamage ? "Damage Found" : "No Damage")
+                    </strong>
+                </div>
+
+                <div class="hkp-info-item hkp-info-full">
+                    <small>Damage Charges</small>
+                    <strong>₱@Model.DamageCharges.ToString("N2")</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="hkp-card hkp-detail-card hkp-tone-inspection">
+        <div class="hkp-card-header">
+            <div>
+                <h5><i class="bi bi-search"></i>Inspection Form</h5>
+                <small>Record inspection result before cleaning starts.</small>
+            </div>
+        </div>
+
+        <form asp-action="CompleteInspection" method="post" id="completeInspectionForm">
+            @Html.AntiForgeryToken()
+
+            <input asp-for="Id" name="HousekeepingTaskId" type="hidden" />
+
+            <div class="hkp-form-grid">
+                <div class="hkp-switch-row">
+                    @if (Model.InspectionCompleted)
+                    {
+                        <input asp-for="HasDamage" class="form-check-input" id="HasDamage" disabled />
+                    }
+                    else
+                    {
+                        <input asp-for="HasDamage" class="form-check-input" id="HasDamage" />
+                    }
+
+                    <label class="form-check-label" for="HasDamage">Damage Found</label>
+                </div>
+
+                <div class="hkp-form-field">
+                    <label class="form-label">Damage Charges</label>
+
+                    @if (Model.InspectionCompleted)
+                    {
+                        <input asp-for="DamageCharges" class="form-control" readonly />
+                    }
+                    else
+                    {
+                        <input asp-for="DamageCharges" class="form-control" />
+                    }
+                </div>
+
+                <div class="hkp-form-field hkp-form-full">
+                    <label class="form-label">Inspection Remarks</label>
+
+                    @if (Model.InspectionCompleted)
+                    {
+                        <textarea asp-for="InspectionRemarks" class="form-control" rows="4" readonly></textarea>
+                    }
+                    else
+                    {
+                        <textarea asp-for="InspectionRemarks" class="form-control" rows="4"></textarea>
+                    }
+                </div>
+            </div>
+
+            @if (!Model.InspectionCompleted)
+            {
+                <div class="hkp-form-actions">
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+
+                    <button class="btn btn-primary">
+                        <i class="bi bi-check-circle me-1"></i>Complete Inspection
+                    </button>
+                </div>
+            }
+        </form>
+    </div>
+
+    <div class="hkp-card hkp-detail-card hkp-tone-cleaning">
+        <div class="hkp-card-header">
+            <div>
+                <h5><i class="bi bi-bucket"></i>Cleaning Workflow</h5>
+                <small>Move the room from inspection to cleaning and completion.</small>
+            </div>
+        </div>
+
+        <div class="hkp-info-grid">
+            <div class="hkp-info-item">
+                <small>Current Status</small>
+                <strong class="@TaskStatusClass(Model.Status)">@Model.Status</strong>
+            </div>
+
+            <div class="hkp-info-item">
+                <small>Next Action</small>
+                <strong>@NextActionText(Model.InspectionCompleted, Model.Status)</strong>
+            </div>
+        </div>
+
+        <div class="hkp-form-actions">
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Back
+            </a>
+
+            @if (Model.InspectionCompleted && Model.Status == "Inspection")
+            {
+                <form asp-action="StartCleaning" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <button class="btn btn-warning">
+                        <i class="bi bi-bucket me-1"></i>Start Cleaning
+                    </button>
+                </form>
+            }
+
+            @if (Model.Status == "Cleaning")
+            {
+                <form asp-action="CompleteCleaning" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <button class="btn btn-success">
+                        <i class="bi bi-check2-square me-1"></i>Complete Cleaning
+                    </button>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+
+@functions {
+    private static string TaskStatusClass(string status)
+    {
+        status = status?.ToLower() ?? "";
+
+        if (status.Contains("completed"))
+            return "hkp-status hkp-success";
+
+        if (status.Contains("cleaning"))
+            return "hkp-status hkp-primary";
+
+        if (status.Contains("pending") || status.Contains("inspection"))
+            return "hkp-status hkp-warning";
+
+        return "hkp-status hkp-muted";
+    }
+
+    private static string InspectionStatusClass(bool completed)
+    {
+        return completed ? "hkp-status hkp-success" : "hkp-status hkp-warning";
+    }
+
+    private static string DamageStatusClass(bool hasDamage)
+    {
+        return hasDamage ? "hkp-status hkp-danger" : "hkp-status hkp-success";
+    }
+
+    private static string NextActionText(bool inspectionCompleted, string status)
+    {
+        if (!inspectionCompleted) return "Complete inspection first";
+        if (status == "Inspection") return "Start cleaning";
+        if (status == "Cleaning") return "Complete cleaning";
+        if (status == "Completed") return "Task completed";
+        return "No action available";
+    }
+}
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const form = document.getElementById("completeInspectionForm");
+            const completeBtn = document.getElementById("completeInspectionBtn");
+
+            if (completeBtn && form) {
+                completeBtn.addEventListener("click", function () {
+                    Swal.fire({
+                        title: "Complete Inspection?",
+                        text: "This will finalize the room inspection and send the checkout to billing.",
+                        icon: "question",
+                        showCancelButton: true,
+                        confirmButtonText: "Yes, Complete Inspection",
+                        cancelButtonText: "Cancel",
+                        confirmButtonColor: "#C9A56B",
+                        cancelButtonColor: "#6c757d"
+                    }).then(result => {
+                        if (result.isConfirmed) {
+                            form.submit();
+                        }
+                    });
+                });
+            }
+        });
+    </script>
+}

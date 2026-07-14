@@ -1,0 +1,158 @@
+﻿@model HotelManagementERP.ViewModel.Room.RoomDashboardViewModel
+
+@{
+    ViewData["Title"] = "Room Management";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="room-page">
+    <div class="room-toolbar-header">
+        <div>
+            <h2>Rooms</h2>
+            <p>Manage room availability, pricing, capacity, and operational status.</p>
+        </div>
+
+        @if (User.IsInRole("SuperAdmin"))
+        {
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>Add Room
+            </a>
+        }
+    </div>
+
+    <partial name="_RoomStatistics" model="Model" />
+
+    <div class="room-panel">
+        <div class="room-panel-header">
+            <div>
+                <h5>Room Filters</h5>
+                <small>Search by room number, room type, or status.</small>
+            </div>
+        </div>
+
+        <partial name="_RoomFilters" />
+    </div>
+
+    <div id="cardView">
+        <partial name="_RoomCards" model="Model.Rooms" />
+    </div>
+
+    <div id="tableView" style="display:none;">
+        <partial name="_RoomTable" model="Model.Rooms" />
+    </div>
+</div>
+
+@section Scripts {
+    @if (TempData["Success"] != null)
+    {
+        <script>
+            Swal.fire({
+                icon: "success",
+                title: "Success",
+                text: "@TempData["Success"]",
+                timer: 2500,
+                showConfirmButton: false
+            });
+        </script>
+    }
+
+    <script>
+        (() => {
+            const searchInput = document.getElementById("roomSearch");
+            const statusFilter = document.getElementById("statusFilter");
+            const viewToggle = document.getElementById("viewToggle");
+            const clearFilters = document.getElementById("clearFilters");
+            const cardView = document.getElementById("cardView");
+            const tableView = document.getElementById("tableView");
+            const grid = document.querySelector("[data-room-card-grid]");
+            const pager = document.querySelector("[data-room-card-pager]");
+            const cards = grid ? [...grid.querySelectorAll("[data-room-card]")] : [];
+
+            let page = 1;
+
+            const matchesFilter = card => {
+                const search = (searchInput?.value || "").toLowerCase().trim();
+                const status = (statusFilter?.value || "").toLowerCase();
+                const text = card.dataset.roomSearch || "";
+                const roomStatus = card.dataset.roomStatus || "";
+                return (!search || text.includes(search)) && (!status || roomStatus === status);
+            };
+
+            const renderCards = () => {
+                if (!grid || !pager) return;
+
+                const pageSize = Number(grid.dataset.pageSize || 8);
+                const visibleCards = cards.filter(matchesFilter);
+                const pages = Math.max(1, Math.ceil(visibleCards.length / pageSize));
+
+                page = Math.min(page, pages);
+
+                cards.forEach(card => card.classList.add("d-none"));
+
+                visibleCards.forEach((card, index) => {
+                    const start = (page - 1) * pageSize;
+                    const end = page * pageSize;
+                    card.classList.toggle("d-none", index < start || index >= end);
+                });
+
+                pager.innerHTML = visibleCards.length > pageSize
+                    ? `<button type="button" class="btn btn-sm btn-outline-secondary" ${page === 1 ? "disabled" : ""} data-room-page="prev">Prev</button>
+                       <span class="small text-muted">Page ${page} of ${pages}</span>
+                       <button type="button" class="btn btn-sm btn-outline-secondary" ${page === pages ? "disabled" : ""} data-room-page="next">Next</button>`
+                    : "";
+
+                let empty = grid.querySelector("[data-room-empty]");
+                if (!visibleCards.length) {
+                    if (!empty) {
+                        empty = document.createElement("div");
+                        empty.className = "room-empty";
+                        empty.dataset.roomEmpty = "true";
+                        empty.textContent = "No rooms matched your filters.";
+                        grid.appendChild(empty);
+                    }
+                } else if (empty) {
+                    empty.remove();
+                }
+            };
+
+            const updateView = () => {
+                const view = viewToggle?.value || "card";
+                cardView.style.display = view === "card" ? "" : "none";
+                tableView.style.display = view === "table" ? "" : "none";
+            };
+
+            searchInput?.addEventListener("input", () => {
+                page = 1;
+                renderCards();
+            });
+
+            statusFilter?.addEventListener("change", () => {
+                page = 1;
+                renderCards();
+            });
+
+            viewToggle?.addEventListener("change", updateView);
+
+            clearFilters?.addEventListener("click", () => {
+                if (searchInput) searchInput.value = "";
+                if (statusFilter) statusFilter.value = "";
+                if (viewToggle) viewToggle.value = "card";
+                page = 1;
+                updateView();
+                renderCards();
+            });
+
+            pager?.addEventListener("click", e => {
+                const target = e.target.closest("[data-room-page]");
+                if (!target) return;
+
+                page += target.dataset.roomPage === "next" ? 1 : -1;
+                page = Math.max(1, page);
+                renderCards();
+            });
+
+            updateView();
+            renderCards();
+        })();
+    </script>
+}

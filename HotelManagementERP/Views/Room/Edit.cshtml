@@ -1,0 +1,178 @@
+﻿@model HotelManagementERP.ViewModel.Room.EditRoomViewModel
+
+@{
+    ViewData["Title"] = "Edit Room";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var selectedRoomType = "Room Type";
+    foreach (var type in ViewBag.RoomTypes)
+    {
+        if (type.Id == Model.RoomTypeId)
+        {
+            selectedRoomType = type.Name;
+            break;
+        }
+    }
+}
+
+<div class="room-page">
+    <div class="room-toolbar-header">
+        <div>
+            <h2>Edit Room</h2>
+            <p>Update the room image while keeping operational room details locked.</p>
+        </div>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back to Rooms
+        </a>
+    </div>
+
+    <div class="room-panel">
+        <div class="room-panel-header">
+            <div>
+                <h5>Room Information</h5>
+                <small>Room details are read-only. Only the image can be replaced.</small>
+            </div>
+            <span class="room-status status-@((Model.Status ?? "").ToLower())">@Model.Status</span>
+        </div>
+
+        <div class="room-locked-note">
+            <i class="bi bi-lock-fill"></i>
+            <div>
+                Room number, room type, floor, capacity, price, status, smoking setting, active state, and description are locked from this screen. Use room type/configuration workflows if those values need to change.
+            </div>
+        </div>
+
+        <form id="editRoomForm" asp-action="Edit" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+
+            <input asp-for="Id" type="hidden" />
+            <input asp-for="RoomNumber" type="hidden" />
+            <input asp-for="RoomTypeId" type="hidden" />
+            <input asp-for="Floor" type="hidden" />
+            <input asp-for="Capacity" type="hidden" />
+            <input asp-for="Price" type="hidden" />
+            <input asp-for="Status" type="hidden" />
+            <input asp-for="IsSmoking" type="hidden" />
+            <input asp-for="IsActive" type="hidden" />
+            <input asp-for="Description" type="hidden" />
+            <input asp-for="CurrentImagePath" type="hidden" />
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="room-locked-grid">
+                <div class="room-locked-item">
+                    <small>Room Number</small>
+                    <strong>Room @Model.RoomNumber</strong>
+                </div>
+
+                <div class="room-locked-item">
+                    <small>Room Type</small>
+                    <strong>@selectedRoomType</strong>
+                </div>
+
+                <div class="room-locked-item">
+                    <small>Floor</small>
+                    <strong>@Model.Floor</strong>
+                </div>
+
+                <div class="room-locked-item">
+                    <small>Capacity</small>
+                    <strong>@Model.Capacity Guests</strong>
+                </div>
+
+                <div class="room-locked-item">
+                    <small>Price</small>
+                    <strong>₱@Model.Price.ToString("N0")</strong>
+                </div>
+
+                <div class="room-locked-item">
+                    <small>Status</small>
+                    <strong class="room-status status-@((Model.Status ?? "").ToLower())">@Model.Status</strong>
+                </div>
+
+                <div class="room-locked-item">
+                    <small>Smoking</small>
+                    <strong>@(Model.IsSmoking ? "Allowed" : "Not Allowed")</strong>
+                </div>
+
+                <div class="room-locked-item">
+                    <small>Active State</small>
+                    <strong>@(Model.IsActive ? "Active" : "Inactive")</strong>
+                </div>
+
+                <div class="room-locked-item">
+                    <small>Description</small>
+                    <strong>@(string.IsNullOrWhiteSpace(Model.Description) ? "No description" : Model.Description)</strong>
+                </div>
+            </div>
+
+            <div class="room-image-upload-box">
+                <h5>Room Image</h5>
+                <p>Replace the current room photo used in room cards and room details.</p>
+
+                <div class="room-form-grid">
+                    <div class="room-form-field">
+                        <label class="form-label">Current Room Image</label>
+                        <br />
+                        <img src="@(string.IsNullOrEmpty(Model.CurrentImagePath) ? "/images/default-room.jpg" : Model.CurrentImagePath)"
+                             onerror="this.src='/images/default-room.jpg';"
+                             class="room-current-image"
+                             alt="Current Room Image" />
+                    </div>
+
+                    <div class="room-form-field">
+                        <label asp-for="ImageFile" class="form-label">Upload New Image</label>
+                        <input asp-for="ImageFile" type="file" class="form-control" />
+                        <span asp-validation-for="ImageFile" class="text-danger small"></span>
+                        <small class="room-help-text">Leave empty if you do not want to change the image.</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="room-form-actions">
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle me-1"></i>Save Image Change
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        let isDirty = false;
+
+        document.querySelectorAll("#editRoomForm input[type='file']").forEach(x => {
+            x.addEventListener("change", () => isDirty = true);
+        });
+
+        window.addEventListener("beforeunload", function (e) {
+            if (!isDirty) return;
+
+            e.preventDefault();
+            e.returnValue = "";
+        });
+
+        document.getElementById("editRoomForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            Swal.fire({
+                title: "Save Image Change?",
+                text: "Are you sure you want to update this room image?",
+                icon: "question",
+                showCancelButton: true,
+                confirmButtonText: "Yes, Save",
+                cancelButtonText: "Cancel"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    isDirty = false;
+                    e.target.submit();
+                }
+            });
+        });
+    </script>
+}

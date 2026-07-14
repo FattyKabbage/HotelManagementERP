@@ -1,0 +1,153 @@
+﻿@model HotelManagementERP.ViewModel.Reports.CheckInReportPageViewModel
+
+@{
+    ViewData["Title"] = "Check-In Report";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="rpt-page">
+    <div class="rpt-toolbar">
+        <div>
+            <h2>Check-In Report</h2>
+            <p>Guest arrival history and room check-in records.</p>
+        </div>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back
+        </a>
+    </div>
+
+    <partial name="_ReportTabs" model="@("CheckIn")" />
+
+    <form method="get" class="rpt-card">
+        <div class="rpt-card-header">
+            <div>
+                <h5>Check-In Filters</h5>
+                <small>Filter arrivals by date range, guest, or room.</small>
+            </div>
+        </div>
+
+        <div class="rpt-filter-grid">
+            <div>
+                <label>Start Date</label>
+                <input asp-for="StartDate" type="date" class="form-control" />
+            </div>
+
+            <div>
+                <label>End Date</label>
+                <input asp-for="EndDate" type="date" class="form-control" />
+            </div>
+
+            <div>
+                <label>Search</label>
+                <input asp-for="SearchTerm" class="form-control" placeholder="Guest or room" />
+            </div>
+
+            <div class="rpt-export-actions">
+                <button class="btn btn-primary">
+                    <i class="bi bi-search me-1"></i>Generate
+                </button>
+
+                <a asp-action="ExportCheckIn"
+                   asp-route-format="excel"
+                   asp-route-startDate="@(Model.StartDate?.ToString("yyyy-MM-dd"))"
+                   asp-route-endDate="@(Model.EndDate?.ToString("yyyy-MM-dd"))"
+                   asp-route-searchTerm="@Model.SearchTerm"
+                   class="btn btn-success">
+                    <i class="bi bi-file-earmark-excel me-1"></i>Excel
+                </a>
+
+                <a asp-action="ExportCheckIn"
+                   asp-route-format="pdf"
+                   asp-route-startDate="@(Model.StartDate?.ToString("yyyy-MM-dd"))"
+                   asp-route-endDate="@(Model.EndDate?.ToString("yyyy-MM-dd"))"
+                   asp-route-searchTerm="@Model.SearchTerm"
+                   class="btn btn-danger">
+                    <i class="bi bi-file-earmark-pdf me-1"></i>PDF
+                </a>
+
+                <a asp-action="ExportCheckIn"
+                   asp-route-format="csv"
+                   asp-route-startDate="@(Model.StartDate?.ToString("yyyy-MM-dd"))"
+                   asp-route-endDate="@(Model.EndDate?.ToString("yyyy-MM-dd"))"
+                   asp-route-searchTerm="@Model.SearchTerm"
+                   class="btn btn-outline-secondary">
+                    <i class="bi bi-filetype-csv me-1"></i>CSV
+                </a>
+            </div>
+        </div>
+    </form>
+
+    <div class="rpt-kpi-row rpt-kpi-2">
+        <div class="rpt-kpi-card">
+            <div class="rpt-kpi-left">
+                <div class="rpt-kpi-icon hm-gold">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                </div>
+                <div>
+                    <span class="rpt-kpi-title">Total Check-Ins</span>
+                    <small class="rpt-kpi-sub">Matching arrival records</small>
+                </div>
+            </div>
+            <div class="rpt-kpi-value">@Model.TotalCheckIns</div>
+        </div>
+
+        <div class="rpt-kpi-card">
+            <div class="rpt-kpi-left">
+                <div class="rpt-kpi-icon hm-green">
+                    <i class="bi bi-list-check"></i>
+                </div>
+                <div>
+                    <span class="rpt-kpi-title">Records Found</span>
+                    <small class="rpt-kpi-sub">Current table results</small>
+                </div>
+            </div>
+            <div class="rpt-kpi-value">@Model.Records.Count</div>
+        </div>
+    </div>
+
+    <div class="rpt-card hm-card">
+        <div class="rpt-card-header">
+            <div>
+                <h5>Check-In Records</h5>
+                <small>@Model.Records.Count check-in record(s) found.</small>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table rpt-table js-paged-table" data-page-size="8">
+                <thead>
+                    <tr>
+                        <th>Guest</th>
+                        <th>Room</th>
+                        <th>Check-In Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.Records.Any())
+                    {
+                        foreach (var item in Model.Records)
+                        {
+                            <tr data-row>
+                                <td class="fw-semibold">@item.GuestName</td>
+                                <td>@item.RoomNumber</td>
+                                <td>@item.CheckInDate.ToString("MMM dd, yyyy hh:mm tt")</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="3" class="text-center text-muted py-4">
+                                No check-in records found.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="dashboard-pager" data-dashboard-pager></div>
+    </div>
+</div>

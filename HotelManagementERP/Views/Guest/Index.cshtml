@@ -1,0 +1,168 @@
+﻿@model HotelManagementERP.ViewModel.Guest.GuestDashboardViewModel
+
+@{
+    ViewData["Title"] = "Guest Management";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="gst-page">
+    <div class="gst-toolbar">
+        <div>
+            <h2>Guest Management</h2>
+            <p>Manage guest profiles, contact details, and customer records.</p>
+        </div>
+
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Add Guest
+        </a>
+    </div>
+
+    <div class="gst-kpi-row">
+        <div class="gst-kpi-card">
+            <div class="gst-kpi-left">
+                <div class="gst-kpi-icon hm-gold">
+                    <i class="bi bi-people"></i>
+                </div>
+                <div>
+                    <span class="gst-kpi-title">Total Guests</span>
+                    <small class="gst-kpi-sub">All registered guests</small>
+                </div>
+            </div>
+            <div class="gst-kpi-value">@Model.TotalGuests</div>
+        </div>
+
+        <div class="gst-kpi-card">
+            <div class="gst-kpi-left">
+                <div class="gst-kpi-icon hm-green">
+                    <i class="bi bi-person-plus"></i>
+                </div>
+                <div>
+                    <span class="gst-kpi-title">Added Today</span>
+                    <small class="gst-kpi-sub">New guest records today</small>
+                </div>
+            </div>
+            <div class="gst-kpi-value">@Model.GuestsAddedToday</div>
+        </div>
+
+        <div class="gst-kpi-card">
+            <div class="gst-kpi-left">
+                <div class="gst-kpi-icon hm-brown">
+                    <i class="bi bi-calendar-month"></i>
+                </div>
+                <div>
+                    <span class="gst-kpi-title">Added This Month</span>
+                    <small class="gst-kpi-sub">Monthly guest growth</small>
+                </div>
+            </div>
+            <div class="gst-kpi-value">@Model.GuestsAddedThisMonth</div>
+        </div>
+    </div>
+
+    <div class="gst-card">
+        <div class="gst-card-header">
+            <div>
+                <h5>Guest Search</h5>
+                <small>Search by name, email, or contact number.</small>
+            </div>
+        </div>
+
+        <form method="get">
+            <div class="gst-search-grid">
+                <div>
+                    <label class="form-label">Search</label>
+                    <input type="text"
+                           name="searchTerm"
+                           value="@ViewBag.SearchTerm"
+                           class="form-control"
+                           placeholder="Search name, email, or contact number..." />
+                </div>
+
+                <div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search me-1"></i>Search
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="gst-card hm-card">
+        <div class="gst-card-header">
+            <div>
+                <h5>Guest List</h5>
+                <small>@Model.Guests.Count guest record(s) found.</small>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table gst-table js-paged-table" data-page-size="8">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Contact</th>
+                        <th>Address</th>
+                        <th>Created</th>
+                        <th width="120">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.Guests.Any())
+                    {
+                        foreach (var guest in Model.Guests)
+                        {
+                            <tr data-row>
+                                <td class="fw-semibold">@guest.FullName</td>
+                                <td>@guest.Email</td>
+                                <td>@guest.ContactNumber</td>
+                                <td>@(string.IsNullOrWhiteSpace(guest.Address) ? "No address" : guest.Address)</td>
+                                <td>@guest.CreatedDate.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    <div class="gst-actions">
+                                        <a asp-action="Details"
+                                           asp-route-id="@guest.Id"
+                                           class="btn btn-sm btn-outline-info gst-btn-icon"
+                                           title="Details">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+
+                                        <a asp-action="Edit"
+                                           asp-route-id="@guest.Id"
+                                           class="btn btn-sm btn-outline-primary gst-btn-icon"
+                                           title="Edit">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">No guests found.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="dashboard-pager" data-dashboard-pager></div>
+    </div>
+</div>
+
+@section Scripts {
+    @if (TempData["Success"] != null)
+    {
+        <script>
+            Swal.fire({
+                icon: "success",
+                title: "Success",
+                text: "@TempData["Success"]",
+                timer: 2500,
+                showConfirmButton: false
+            });
+        </script>
+    }
+}

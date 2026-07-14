@@ -1,0 +1,591 @@
+﻿@model HotelManagementERP.ViewModel.Checkout.CheckoutDetailsViewModel
+
+@{
+    ViewData["Title"] = "Checkout Details";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var hasAvailableHousekeepers = Model.AvailableHousekeepers != null && Model.AvailableHousekeepers.Any();
+    var hasAssignedHousekeeper = !string.IsNullOrWhiteSpace(Model.AssignedHousekeeperName);
+}
+
+<form id="assignHousekeeperForm" asp-action="AssignHousekeeper" method="post">
+    @Html.AntiForgeryToken()
+
+    <input asp-for="CheckoutId" type="hidden" />
+    <input asp-for="CheckInId" type="hidden" />
+    <input asp-for="GuestId" type="hidden" />
+    <input asp-for="RoomId" type="hidden" />
+    <input asp-for="ReservationId" type="hidden" />
+
+    <div class="cko-page">
+        <div class="cko-toolbar">
+            <div>
+                <h2>Checkout Details</h2>
+                <p>Review guest stay, charges, and housekeeping assignment before billing.</p>
+            </div>
+
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Back
+            </a>
+        </div>
+
+        <div class="cko-card">
+            <div class="cko-card-header">
+                <div>
+                    <h5>Checkout Status</h5>
+                    <small>Guest stay state and checkout processing progress.</small>
+                </div>
+            </div>
+
+            <div class="cko-info-grid">
+                <div class="cko-info-item">
+                    <small>Guest Status</small>
+                    <strong class="cko-status cko-warning">Checked Out</strong>
+                </div>
+
+                <div class="cko-info-item">
+                    <small>Checkout Status</small>
+                    <strong class="@CheckoutStatusClass(Model.CheckoutStatus)">
+                        @CheckoutStatusText(Model.CheckoutStatus)
+                    </strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="cko-detail-grid">
+            <div class="cko-card cko-detail-card cko-tone-guest">
+                <div class="cko-card-header">
+                    <div>
+                        <h5><i class="bi bi-person-circle"></i>Guest Information</h5>
+                        <small>Primary guest contact details.</small>
+                    </div>
+                </div>
+
+                <div class="cko-info-grid">
+                    <div class="cko-info-item">
+                        <small>Guest Name</small>
+                        <strong>@Model.GuestName</strong>
+                    </div>
+
+                    <div class="cko-info-item">
+                        <small>Contact Number</small>
+                        <strong>@Model.ContactNumber</strong>
+                    </div>
+
+                    <div class="cko-info-item">
+                        <small>Email</small>
+                        <strong>@Model.Email</strong>
+                    </div>
+
+                    <div class="cko-info-item">
+                        <small>Address</small>
+                        <strong>@(string.IsNullOrWhiteSpace(Model.Address) ? "No address" : Model.Address)</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cko-card cko-detail-card cko-tone-room">
+                <div class="cko-card-header">
+                    <div>
+                        <h5><i class="bi bi-door-open"></i>Room Information</h5>
+                        <small>Room assigned to the guest stay.</small>
+                    </div>
+                </div>
+
+                <div class="cko-info-grid">
+                    <div class="cko-info-item">
+                        <small>Room No.</small>
+                        <strong>@Model.RoomNumber</strong>
+                    </div>
+
+                    <div class="cko-info-item">
+                        <small>Room Type</small>
+                        <strong>@Model.RoomType</strong>
+                    </div>
+
+                    <div class="cko-info-item">
+                        <small>Floor</small>
+                        <strong>@Model.Floor</strong>
+                    </div>
+
+                    <div class="cko-info-item">
+                        <small>Room Status</small>
+                        <strong class="@RoomStatusClass(Model.RoomStatus)">
+                            @Model.RoomStatus
+                        </strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cko-card cko-detail-card cko-tone-reservation">
+                <div class="cko-card-header">
+                    <div>
+                        <h5><i class="bi bi-journal-text"></i>Reservation Information</h5>
+                        <small>Booking details linked to this checkout.</small>
+                    </div>
+                </div>
+
+                <div class="cko-info-grid">
+                    <div class="cko-info-item">
+                        <small>Reservation No.</small>
+                        <strong>@(string.IsNullOrWhiteSpace(Model.ReservationNumber) ? "-" : Model.ReservationNumber)</strong>
+                    </div>
+
+                    <div class="cko-info-item">
+                        <small>Type</small>
+                        <strong class="@TypeTextClass(Model.CheckoutType)">@Model.CheckoutType</strong>
+                    </div>
+
+                    <div class="cko-info-item">
+                        <small>Adults</small>
+                        <strong>@Model.Adults</strong>
+                    </div>
+
+                    <div class="cko-info-item">
+                        <small>Children</small>
+                        <strong>@Model.Children</strong>
+                    </div>
+
+                    <div class="cko-info-item cko-info-full">
+                        <small>Special Request</small>
+                        <strong>@(string.IsNullOrWhiteSpace(Model.SpecialRequest) ? "No special request" : Model.SpecialRequest)</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cko-card cko-detail-card cko-tone-stay">
+                <div class="cko-card-header">
+                    <div>
+                        <h5><i class="bi bi-clock-history"></i>Stay Information</h5>
+                        <small>Checkout timing and late-fee preview.</small>
+                    </div>
+                </div>
+
+                <div class="cko-info-grid">
+                    <div class="cko-info-item">
+                        <small>Check-In</small>
+                        <strong>@Model.CheckInDate.ToString("MMMM dd, yyyy hh:mm tt")</strong>
+                    </div>
+
+                    <div class="cko-info-item">
+                        <small>Expected Checkout</small>
+                        <strong>@Model.ExpectedCheckOutDate.ToString("MMMM dd, yyyy hh:mm tt")</strong>
+                    </div>
+
+                    <div class="cko-info-item">
+                        <small>Current Time</small>
+                        <strong>@DateTime.Now.ToString("MMMM dd, yyyy hh:mm tt")</strong>
+                    </div>
+
+                    <div class="cko-info-item">
+                        <small>Remaining Time</small>
+                        <strong class="@RemainingTextClass(Model.RemainingTime)">@Model.RemainingTime</strong>
+                    </div>
+
+                    <div class="cko-info-item cko-info-full">
+                        <small>Late Fee</small>
+                        <strong class="cko-status cko-danger">₱@Model.LateCheckoutFee.ToString("N2")</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="cko-card cko-detail-card cko-tone-charges">
+            <div class="cko-card-header">
+                <div>
+                    <h5><i class="bi bi-cash-stack"></i>Charges Preview</h5>
+                    <small>Estimated charges before final billing.</small>
+                </div>
+            </div>
+
+            <div class="cko-charge-row">
+                <span>Room Charge</span>
+                <strong>₱@Model.RoomCharge.ToString("N2")</strong>
+            </div>
+
+            <div class="cko-charge-row">
+                <span>Late Checkout Fee</span>
+                <strong class="cko-status cko-danger">₱@Model.LateCheckoutFee.ToString("N2")</strong>
+            </div>
+
+            <div class="cko-charge-row">
+                <span>Damage Charges</span>
+                @if (Model.InspectionStatus == "Completed")
+                {
+                    <strong>₱@Model.DamageCharges.ToString("N2")</strong>
+                }
+                else
+                {
+                    <strong class="cko-status cko-warning">Pending Inspection</strong>
+                }
+            </div>
+
+            <div class="cko-charge-row cko-charge-total">
+                <span>Estimated Total</span>
+                <strong>₱@Model.EstimatedTotal.ToString("N2")</strong>
+            </div>
+        </div>
+
+        <div class="cko-card cko-detail-card cko-tone-housekeeping">
+            <div class="cko-card-header">
+                <div>
+                    <h5><i class="bi bi-person-workspace"></i>Housekeeping Assignment</h5>
+                    <small>Assign inspection before final billing.</small>
+                </div>
+            </div>
+
+            <div class="cko-info-grid">
+                <div class="cko-info-item cko-info-full">
+                    <small>@(hasAssignedHousekeeper ? "Assigned Housekeeper" : "Available Housekeeper")</small>
+
+                    @if (!hasAssignedHousekeeper)
+                    {
+                        <div class="cko-form-field cko-housekeeper-picker @(hasAvailableHousekeepers ? "" : "is-empty")">
+                            <div class="cko-select-shell">
+                                <i class="bi bi-person-check"></i>
+
+                                @if (hasAvailableHousekeepers)
+                                {
+                                    <select asp-for="AssignedHousekeeperId"
+                                            asp-items="Model.AvailableHousekeepers"
+                                            class="form-select cko-housekeeper-select">
+                                        <option value="">Select available housekeeper</option>
+                                    </select>
+                                }
+                                else
+                                {
+                                    <select class="form-select cko-housekeeper-select" disabled>
+                                        <option>No housekeeper available</option>
+                                    </select>
+                                }
+                            </div>
+
+                            @if (hasAvailableHousekeepers)
+                            {
+                                <small class="cko-select-help">
+                                    Showing active, on-duty housekeepers with no active housekeeping task.
+                                </small>
+                            }
+                            else
+                            {
+                                <small class="cko-select-help cko-select-warning">
+                                    No active and on-duty housekeeper is available right now.
+                                </small>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="cko-assigned-housekeeper">
+                            <div>
+                                <strong>@Model.AssignedHousekeeperName</strong>
+
+                                @if (Model.InspectionStatus != "Completed")
+                                {
+                                    <small>Assigned and waiting for inspection.</small>
+                                }
+                                else if (Model.CheckoutStatus == "ReadyForBilling")
+                                {
+                                    <small>Inspection completed. Checkout is ready for billing.</small>
+                                }
+                                else if (Model.CheckoutStatus == "Billing")
+                                {
+                                    <small>Checkout has already been sent to billing.</small>
+                                }
+                                else
+                                {
+                                    <small>@CheckoutStatusText(Model.CheckoutStatus)</small>
+                                }
+                            </div>
+
+                            @if (Model.InspectionStatus != "Completed")
+                            {
+                                <span class="cko-status cko-warning">Waiting for Inspection</span>
+                            }
+                            else if (Model.CheckoutStatus == "ReadyForBilling")
+                            {
+                                <span class="cko-status cko-success">Ready For Billing</span>
+                            }
+                            else if (Model.CheckoutStatus == "Billing")
+                            {
+                                <span class="cko-status cko-primary">Sent to Billing</span>
+                            }
+                            else
+                            {
+                                <span class="cko-status cko-muted">@Model.CheckoutStatus</span>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <div class="cko-info-item">
+                    <small>Inspection Status</small>
+                    <strong class="@InspectionStatusClass(Model.InspectionStatus)">
+                        @InspectionStatusText(Model.InspectionStatus)
+                    </strong>
+                </div>
+
+                <div class="cko-info-item">
+                    <small>Damage Status</small>
+                    <strong class="@DamageStatusClass(Model.InspectionStatus, Model.DamageCharges)">
+                        @DamageStatusText(Model.InspectionStatus, Model.DamageCharges)
+                    </strong>
+                </div>
+
+                <div class="cko-info-item cko-info-full">
+                    <small>Remarks</small>
+
+                    @if (!hasAssignedHousekeeper)
+                    {
+                        <strong>Waiting for housekeeping assignment.</strong>
+                    }
+                    else if (Model.InspectionStatus != "Completed")
+                    {
+                        <strong>
+                            Assigned to @Model.AssignedHousekeeperName.
+                            @(string.IsNullOrWhiteSpace(Model.Remarks) ? "Waiting for room inspection." : Model.Remarks)
+                        </strong>
+                    }
+                    else
+                    {
+                        <strong>
+                            Assigned to @Model.AssignedHousekeeperName.
+                            Inspection Remarks: @(string.IsNullOrWhiteSpace(Model.InspectionRemarks) ? "No remarks" : Model.InspectionRemarks)
+                        </strong>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="cko-form-actions">
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Back
+            </a>
+
+            @if (!hasAssignedHousekeeper)
+            {
+                <button type="button"
+                        id="btnAssignHousekeeper"
+                        class="btn @(hasAvailableHousekeepers ? "btn-primary" : "btn-outline-secondary")">
+                    <i class="bi bi-person-check me-1"></i>
+                    @(hasAvailableHousekeepers ? "Assign Housekeeper" : "No Housekeeper Available")
+                </button>
+            }
+            else if (Model.CheckoutStatus == "ReadyForBilling")
+            {
+                <a asp-controller="Billing"
+                   asp-action="Create"
+                   asp-route-checkoutId="@Model.CheckoutId"
+                   class="btn btn-success">
+                    <i class="bi bi-receipt me-1"></i>Proceed to Billing
+                </a>
+            }
+            else if (Model.CheckoutStatus == "Billing")
+            {
+                <button type="button" class="btn btn-outline-primary" disabled>
+                    <i class="bi bi-check-circle me-1"></i>Sent to Billing
+                </button>
+            }
+        </div>
+    </div>
+
+    <div class="modal fade" id="assignModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content cko-modal">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-person-workspace me-1"></i>Assign Housekeeper
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <p class="mb-0">
+                        Are you sure you want to assign the selected housekeeper to inspect
+                        <strong>Room @Model.RoomNumber</strong>?
+                    </p>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="button" id="btnConfirmAssign" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-1"></i>Yes, Assign
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    @if (TempData["Success"] != null)
+    {
+        <script>
+            Swal.fire({
+                icon: "success",
+                title: "Success",
+                text: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Success"]))
+            });
+        </script>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <script>
+            Swal.fire({
+                icon: "error",
+                title: "Error",
+                text: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Error"]))
+            });
+        </script>
+    }
+
+    @if (TempData["Info"] != null)
+    {
+        <script>
+            Swal.fire({
+                icon: "info",
+                title: "Notice",
+                text: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Info"]))
+            });
+        </script>
+    }
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const assignButton = document.getElementById("btnAssignHousekeeper");
+            const confirmButton = document.getElementById("btnConfirmAssign");
+            const housekeeper = document.getElementById("AssignedHousekeeperId");
+            const form = document.getElementById("assignHousekeeperForm");
+            const hasAvailableHousekeepers = @hasAvailableHousekeepers.ToString().ToLower();
+
+            if (!assignButton) return;
+
+            assignButton.addEventListener("click", function () {
+                if (!hasAvailableHousekeepers) {
+                    Swal.fire({
+                        icon: "info",
+                        title: "No Housekeeper Available",
+                        text: "There is no active, on-duty housekeeper without an active task right now."
+                    });
+                    return;
+                }
+
+                if (!housekeeper || housekeeper.value === "") {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "Housekeeper Required",
+                        text: "Please select an available housekeeper first."
+                    });
+                    return;
+                }
+
+                const modalElement = document.getElementById("assignModal");
+                const modal = new bootstrap.Modal(modalElement);
+                modal.show();
+            });
+
+            if (confirmButton) {
+                confirmButton.addEventListener("click", function () {
+                    if (!form) return;
+
+                    confirmButton.disabled = true;
+                    confirmButton.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Assigning...';
+
+                    form.submit();
+                });
+            }
+        });
+    </script>
+}
+
+@functions {
+    private static string CheckoutStatusText(string status) => status switch
+    {
+        "Pending" => "Pending",
+        "Housekeeping" => "Housekeeping",
+        "WaitingInspection" => "Waiting Inspection",
+        "ReadyForBilling" => "Ready For Billing",
+        "Billing" => "Sent to Billing",
+        "Completed" => "Checkout Completed",
+        _ => status ?? "-"
+    };
+
+    private static string CheckoutStatusClass(string status) => status switch
+    {
+        "Pending" => "cko-status cko-warning",
+        "Housekeeping" => "cko-status cko-primary",
+        "WaitingInspection" => "cko-status cko-warning",
+        "ReadyForBilling" => "cko-status cko-success",
+        "Billing" => "cko-status cko-primary",
+        "Completed" => "cko-status cko-success",
+        _ => "cko-status cko-muted"
+    };
+
+    private static string InspectionStatusText(string status) => status switch
+    {
+        "Not Assigned" => "Not Assigned",
+        "Pending" => "Pending Inspection",
+        "Inspection" => "Inspecting",
+        "Completed" => "Inspection Complete",
+        _ => status ?? "-"
+    };
+
+    private static string InspectionStatusClass(string status) => status switch
+    {
+        "Not Assigned" => "cko-status cko-muted",
+        "Pending" => "cko-status cko-warning",
+        "Inspection" => "cko-status cko-primary",
+        "Completed" => "cko-status cko-success",
+        _ => "cko-status cko-muted"
+    };
+
+    private static string DamageStatusText(string inspectionStatus, decimal damageCharges)
+    {
+        if (inspectionStatus != "Completed") return "Pending Inspection";
+        return damageCharges > 0 ? "Damage Found" : "No Damage";
+    }
+
+    private static string DamageStatusClass(string inspectionStatus, decimal damageCharges)
+    {
+        if (inspectionStatus != "Completed") return "cko-status cko-warning";
+        return damageCharges > 0 ? "cko-status cko-danger" : "cko-status cko-success";
+    }
+
+    private static string TypeTextClass(string type)
+    {
+        type = type?.ToLower() ?? "";
+
+        if (type.Contains("walk")) return "cko-status cko-primary";
+        if (type.Contains("reservation")) return "cko-status cko-success";
+
+        return "cko-status cko-muted";
+    }
+
+    private static string RemainingTextClass(string value)
+    {
+        value = value?.ToLower() ?? "";
+
+        if (value.Contains("overdue") || value.Contains("late")) return "cko-status cko-danger";
+        if (value.Contains("today") || value.Contains("hour")) return "cko-status cko-warning";
+
+        return "cko-status cko-success";
+    }
+
+    private static string RoomStatusClass(string status)
+    {
+        status = status?.ToLower() ?? "";
+
+        if (status.Contains("available")) return "cko-status cko-success";
+        if (status.Contains("cleaning")) return "cko-status cko-warning";
+        if (status.Contains("maintenance")) return "cko-status cko-danger";
+        if (status.Contains("occupied")) return "cko-status cko-primary";
+
+        return "cko-status cko-muted";
+    }
+}

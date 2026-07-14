@@ -1,0 +1,324 @@
+﻿<div class="sidebar">
+
+    <div class="sidebar-logo">
+        <img src="~/images/logo.png" alt="Hotel Logo" />
+    </div>
+
+    <div class="sidebar-menu">
+
+        <div class="menu-title">
+            MAIN MENU
+        </div>
+
+        <ul>
+
+            <li>
+                <a asp-controller="Dashboard"
+                   asp-action="Index"
+                   class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Dashboard" ? "active" : "")">
+
+                    <i class="bi bi-grid"></i>
+                    <span>Dashboard</span>
+
+                </a>
+            </li>
+
+            @if (User.IsInRole("SuperAdmin") ||
+                 User.IsInRole("Manager") ||
+                 User.IsInRole("Receptionist"))
+            {
+                <li>
+
+                    <a asp-controller="Reservation"
+                       asp-action="Index"
+                       class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Reservation" ? "active" : "")">
+
+                        <i class="bi bi-calendar-event"></i>
+                        <span>Reservations</span>
+
+                    </a>
+
+                </li>
+            }
+
+            @if (User.IsInRole("SuperAdmin") ||
+                 User.IsInRole("Manager"))
+            {
+                <li>
+
+                    <a asp-controller="Room"
+                       asp-action="Index"
+                       class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Room" ? "active" : "")">
+
+                        <i class="bi bi-door-open"></i>
+                        <span>Rooms</span>
+
+                    </a>
+
+                </li>
+            }
+
+            @if (User.IsInRole("SuperAdmin") ||
+                 User.IsInRole("Manager") ||
+                 User.IsInRole("Receptionist"))
+            {
+                <li>
+
+                    <a asp-controller="Guest"
+                       asp-action="Index"
+                       class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Guest" ? "active" : "")">
+
+                        <i class="bi bi-people"></i>
+                        <span>Guests</span>
+
+                    </a>
+
+                </li>
+            }
+
+            @if (User.IsInRole("SuperAdmin") ||
+                 User.IsInRole("Manager") ||
+                 User.IsInRole("Receptionist"))
+            {
+                <li>
+
+                    <a asp-controller="CheckIn"
+                       asp-action="Index"
+                       class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "CheckIn" ? "active" : "")">
+
+                        <i class="bi bi-box-arrow-in-right"></i>
+                        <span>Check In</span>
+
+                    </a>
+
+                </li>
+            }
+
+            @if (User.IsInRole("SuperAdmin") ||
+                 User.IsInRole("Manager") ||
+                 User.IsInRole("Receptionist"))
+            {
+                <li>
+
+                    <a asp-controller="Checkout"
+                       asp-action="Index"
+                       class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Checkout" ? "active" : "")">
+
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>Check Out</span>
+
+                    </a>
+
+                </li>
+            }
+
+            @if (User.IsInRole("SuperAdmin") ||
+                 User.IsInRole("Receptionist"))
+            {
+                <li>
+
+                    <a asp-controller="Billing"
+                       asp-action="Index"
+                       class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Billing" ? "active" : "")">
+
+                        <i class="bi bi-credit-card"></i>
+                        <span>Billing</span>
+
+                    </a>
+
+                </li>
+            }
+
+            @if (User.IsInRole("SuperAdmin") ||
+                 User.IsInRole("Manager") ||
+                 User.IsInRole("Housekeeping"))
+            {
+                <li>
+
+                    <a asp-controller="Housekeeping"
+                       asp-action="Index"
+                       class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Housekeeping" ? "active" : "")">
+
+                        <i class="bi bi-brush"></i>
+                        <span>Housekeeping</span>
+
+                    </a>
+
+                </li>
+            }
+
+            @if (User.IsInRole("SuperAdmin") ||
+                 User.IsInRole("Manager"))
+            {
+                <li>
+
+                    <a asp-controller="Report"
+                       asp-action="Index"
+                       class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Report" ? "active" : "")">
+
+                        <i class="bi bi-bar-chart"></i>
+                        <span>Reports</span>
+
+                    </a>
+
+                </li>
+            }
+
+            @if (User.IsInRole("SuperAdmin"))
+            {
+                <li>
+
+                    <a asp-controller="UserManagement"
+                       asp-action="Index"
+                       class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "UserManagement" ? "active" : "")">
+
+                        <i class="bi bi-people-fill"></i>
+                        <span>User Management</span>
+
+                    </a>
+
+                </li>
+            }
+
+            @if (User.IsInRole("SuperAdmin"))
+            {
+                <li>
+
+                    <a asp-controller="HotelSettings"
+                       asp-action="Index"
+                       class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "HotelSettings" ? "active" : "")">
+
+                        <i class="bi bi-gear"></i>
+                        <span>Hotel Settings</span>
+
+                    </a>
+
+                </li>
+            }
+
+        </ul>
+
+    </div>
+
+    <div class="sidebar-footer">
+
+        <div class="profile-card">
+
+            <img src="https://ui-avatars.com/api/?name=@User.Identity?.Name" />
+
+            <div class="profile-info">
+
+                <div class="profile-name">
+                    @User.Identity?.Name
+                </div>
+
+                <div class="profile-role">
+
+                    @if (User.IsInRole("SuperAdmin"))
+                    {
+                        <text>Super Administrator</text>
+                    }
+                    else if (User.IsInRole("Manager"))
+                    {
+                        <text>Manager</text>
+                    }
+                    else if (User.IsInRole("Receptionist"))
+                    {
+                        <text>Receptionist</text>
+                    }
+                    else if (User.IsInRole("Housekeeping"))
+                    {
+                        <text>Housekeeping</text>
+                    }
+                    else
+                    {
+                        <text>User</text>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <form id="logoutForm"
+              asp-controller="Account"
+              asp-action="Logout"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <button type="button"
+                    class="logout-btn"
+                    data-bs-toggle="modal"
+                    data-bs-target="#logoutModal">
+
+                <i class="bi bi-box-arrow-right"></i>
+                Logout
+
+            </button>
+
+        </form>
+
+    </div>
+    <div class="modal fade"
+         id="logoutModal"
+         tabindex="-1"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title">
+                        Confirm Logout
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    Are you sure you want to logout?
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+
+                        Cancel
+
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-danger"
+                            onclick="confirmLogout()">
+
+                        Logout
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    function confirmLogout(){
+        document.getElementById("logoutForm").submit();
+    }
+</script>

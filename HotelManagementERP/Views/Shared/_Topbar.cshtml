@@ -1,0 +1,112 @@
+﻿
+<div class="topbar">
+
+    <div class="topbar-left">
+
+        <button class="sidebar-toggle">
+
+            <i class="bi bi-list"></i>
+
+        </button>
+
+        <h3 class="page-title">
+
+            Dashboard
+
+        </h3>
+
+    </div>
+
+    <div class="topbar-right">
+
+        <div class="search-box">
+
+            <input type="text"
+                   placeholder="Search reservations, rooms, guests...">
+
+            <i class="bi bi-search"></i>
+
+        </div>
+
+        <button class="dark-btn"
+                id="darkMode">
+
+            <i class="bi bi-moon"></i>
+
+        </button>
+
+        <div class="notification-btn">
+
+            <i class="bi bi-bell"></i>
+
+            <span class="notification-count"></span>
+
+        </div>
+
+        <div class="profile-dropdown">
+
+            <img src="https://ui-avatars.com/api/?name=Admin">
+
+            <div>
+
+                <div class="profile-name">
+
+                    @User.Identity?.Name
+
+                </div>
+
+                <div class="profile-role">
+
+                    Super Administrator
+
+                </div>
+
+            </div>
+
+            <i class="bi bi-chevron-down"></i>
+
+        </div>
+
+        <div class="profile-menu">
+
+            <a href="#">
+
+                <i class="bi bi-person"></i>
+
+                Profile
+
+            </a>
+
+            <a href="#">
+
+                <i class="bi bi-key"></i>
+
+                Change Password
+
+            </a>
+
+            <a href="#">
+
+                <i class="bi bi-gear"></i>
+
+                Settings
+
+            </a>
+
+            <hr>
+
+            <a asp-controller="Account"
+               asp-action="Logout">
+
+                <i class="bi bi-box-arrow-right"></i>
+
+                Logout
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+

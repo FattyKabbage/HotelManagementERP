@@ -1,0 +1,643 @@
+﻿.bil-page {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding-bottom: 28px
+}
+
+.bil-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px
+}
+
+    .bil-toolbar h2 {
+        margin: 0 0 4px;
+        color: var(--text);
+        font-size: 24px;
+        font-weight: 800
+    }
+
+    .bil-toolbar p {
+        margin: 0;
+        color: var(--text-light);
+        font-size: 13px
+    }
+
+.bil-kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 14px;
+    margin-bottom: 18px
+}
+
+.bil-kpi-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    background: #fff;
+    border-radius: 16px;
+    padding: 16px 18px;
+    min-height: 86px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border)
+}
+
+.bil-kpi-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0
+}
+
+.bil-kpi-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 17px;
+    flex: 0 0 38px
+}
+
+.bil-kpi-title {
+    display: block;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis
+}
+
+.bil-kpi-sub {
+    display: block;
+    color: var(--text-light);
+    font-size: 11px;
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 155px
+}
+
+.bil-kpi-value {
+    text-align: right;
+    margin-left: auto;
+    color: var(--text);
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: -.04em;
+    line-height: 1;
+    white-space: nowrap;
+    min-width: 76px
+}
+
+.bil-card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 18px
+}
+
+.bil-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 14px
+}
+
+    .bil-card-header h5 {
+        margin: 0;
+        color: var(--text);
+        font-size: 17px;
+        font-weight: 800
+    }
+
+    .bil-card-header small {
+        color: var(--text-light);
+        font-size: 12px
+    }
+
+.bil-search-grid {
+    display: grid;
+    grid-template-columns: minmax(260px,1fr) auto auto;
+    gap: 12px;
+    align-items: end
+}
+
+    .bil-search-grid label {
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--text-light);
+        margin-bottom: 6px
+    }
+
+    .bil-search-grid .form-control, .bil-form-field .form-control, .bil-form-field .form-select {
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        font-size: 14px;
+        padding: 10px 12px
+    }
+
+        .bil-search-grid .form-control:focus, .bil-form-field .form-control:focus, .bil-form-field .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 .2rem rgba(201,165,107,.16)
+        }
+
+.bil-table {
+    margin: 0
+}
+
+    .bil-table thead th {
+        border: 0;
+        border-bottom: 1px solid var(--border);
+        background: #f8fafc;
+        color: var(--text-light);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        font-weight: 800;
+        padding: 11px 10px
+    }
+
+    .bil-table tbody td {
+        border: 0;
+        border-bottom: 1px solid rgba(15,23,42,.06);
+        padding: 13px 10px;
+        vertical-align: middle;
+        color: var(--text);
+        font-size: 13px
+    }
+
+    .bil-table tbody tr:last-child td {
+        border-bottom: 0
+    }
+
+.bil-status {
+    font-weight: 800;
+    font-size: 13px;
+    background: transparent !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    white-space: nowrap
+}
+
+.bil-success {
+    color: var(--success,#6F8F72)
+}
+
+.bil-warning {
+    color: #B7791F
+}
+
+.bil-danger {
+    color: var(--danger,#C97B63)
+}
+
+.bil-primary {
+    color: var(--blue,#4E73DF)
+}
+
+.bil-muted {
+    color: var(--text-light)
+}
+
+.bil-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap
+}
+
+.bil-btn-icon {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px
+}
+
+.bil-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 18px
+}
+
+.bil-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 14px
+}
+
+.bil-info-item {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px
+}
+
+    .bil-info-item small {
+        display: block;
+        color: var(--text-light);
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        margin-bottom: 5px
+    }
+
+    .bil-info-item strong {
+        display: block;
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 900
+    }
+
+.bil-info-full {
+    grid-column: 1/-1
+}
+
+.bil-detail-card {
+    position: relative;
+    overflow: hidden
+}
+
+    .bil-detail-card::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 5px;
+        background: var(--primary)
+    }
+
+    .bil-detail-card .bil-card-header {
+        position: relative
+    }
+
+        .bil-detail-card .bil-card-header h5 {
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+.bil-tone-guest {
+    background: linear-gradient(135deg,#fff 0%,rgba(201,165,107,.08) 100%)
+}
+
+.bil-tone-stay {
+    background: linear-gradient(135deg,#fff 0%,rgba(111,143,114,.09) 100%)
+}
+
+.bil-tone-charges {
+    background: linear-gradient(135deg,#fff 0%,rgba(138,98,63,.08) 100%)
+}
+
+.bil-tone-payment {
+    background: linear-gradient(135deg,#fff 0%,rgba(78,115,223,.07) 100%)
+}
+
+.bil-tone-receipt {
+    background: linear-gradient(135deg,#fff 0%,rgba(211,161,93,.10) 100%)
+}
+
+.bil-tone-guest::before {
+    background: var(--primary)
+}
+
+.bil-tone-stay::before {
+    background: var(--success,#6F8F72)
+}
+
+.bil-tone-charges::before {
+    background: var(--brown,#8A623F)
+}
+
+.bil-tone-payment::before {
+    background: var(--blue,#4E73DF)
+}
+
+.bil-tone-receipt::before {
+    background: var(--gold,#D3A15D)
+}
+
+.bil-tone-guest .bil-info-item {
+    background: rgba(201,165,107,.08)
+}
+
+.bil-tone-stay .bil-info-item {
+    background: rgba(111,143,114,.08)
+}
+
+.bil-tone-charges .bil-info-item {
+    background: rgba(138,98,63,.06)
+}
+
+.bil-tone-payment .bil-info-item {
+    background: rgba(78,115,223,.06)
+}
+
+.bil-tone-receipt .bil-info-item {
+    background: rgba(211,161,93,.08)
+}
+
+.bil-charge-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(15,23,42,.06)
+}
+
+    .bil-charge-row:last-child {
+        border-bottom: 0
+    }
+
+    .bil-charge-row span {
+        color: var(--text-light);
+        font-size: 13px;
+        font-weight: 700
+    }
+
+    .bil-charge-row strong {
+        color: var(--text);
+        font-size: 15px;
+        font-weight: 900
+    }
+
+.bil-charge-total {
+    margin-top: 6px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border)
+}
+
+    .bil-charge-total strong {
+        font-size: 22px;
+        color: var(--text)
+    }
+
+.bil-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 16px
+}
+
+.bil-form-field label, .bil-form-field .form-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-light);
+    margin-bottom: 6px
+}
+
+.bil-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px
+}
+
+.bil-receipt-head {
+    text-align: center;
+    padding: 12px 0 22px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 18px
+}
+
+    .bil-receipt-head h2 {
+        margin: 0 0 4px;
+        color: var(--text);
+        font-size: 26px;
+        font-weight: 900
+    }
+
+    .bil-receipt-head p {
+        margin: 0;
+        color: var(--text-light);
+        font-size: 13px
+    }
+
+.bil-thankyou {
+    text-align: center;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-top: 18px
+}
+
+    .bil-thankyou h5 {
+        margin: 0 0 6px;
+        color: var(--text);
+        font-weight: 900
+    }
+
+    .bil-thankyou p {
+        margin: 0;
+        color: var(--text-light);
+        font-size: 13px
+    }
+
+@media(max-width:1199px) {
+    .bil-kpi-row {
+        grid-template-columns: repeat(2,minmax(0,1fr))
+    }
+
+    .bil-detail-grid {
+        grid-template-columns: 1fr
+    }
+}
+
+@media(max-width:767px) {
+    .bil-toolbar {
+        flex-direction: column;
+        align-items: flex-start
+    }
+
+        .bil-toolbar .btn {
+            width: 100%
+        }
+
+    .bil-kpi-row, .bil-search-grid, .bil-info-grid, .bil-form-grid {
+        grid-template-columns: 1fr
+    }
+
+    .bil-kpi-value {
+        font-size: 24px
+    }
+
+    .bil-card {
+        padding: 18px
+    }
+
+    .bil-form-actions {
+        flex-direction: column
+    }
+
+        .bil-form-actions .btn {
+            width: 100%
+        }
+}
+
+@media print {
+    .btn, .navbar, .sidebar, footer, .topbar, .admin-sidebar {
+        display: none !important
+    }
+
+    .bil-page {
+        max-width: none;
+        margin: 0;
+        padding: 0
+    }
+
+    .bil-card {
+        border: 0;
+        box-shadow: none
+    }
+
+    .content-wrapper, .main-content {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important
+    }
+}
+.bil-payment-methods {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 12px;
+    margin-bottom: 16px
+}
+
+.bil-payment-option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    cursor: pointer;
+    transition: .18s ease
+}
+
+    .bil-payment-option:hover {
+        border-color: var(--primary);
+        box-shadow: var(--shadow)
+    }
+
+    .bil-payment-option.active {
+        border-color: var(--primary);
+        background: rgba(201,165,107,.10);
+        box-shadow: 0 8px 22px rgba(201,165,107,.14)
+    }
+
+    .bil-payment-option input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none
+    }
+
+.bil-payment-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(201,165,107,.14);
+    color: var(--primary);
+    font-size: 20px;
+    flex: 0 0 42px
+}
+
+.bil-payment-option.active .bil-payment-icon {
+    background: var(--primary);
+    color: #fff
+}
+
+.bil-payment-option strong {
+    display: block;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 900
+}
+
+.bil-payment-option small {
+    display: block;
+    color: var(--text-light);
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 2px
+}
+
+.bil-payment-grid {
+    margin-top: 4px
+}
+
+.bil-reference-field {
+    display: none
+}
+
+.bil-money-readonly {
+    background: #f8fafc !important;
+    color: var(--text);
+    font-weight: 900
+}
+
+.bil-payment-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-top: 14px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: #f8fafc;
+    padding: 12px 14px;
+    color: var(--text-light);
+    font-size: 12px;
+    font-weight: 700
+}
+
+    .bil-payment-note i {
+        font-size: 16px;
+        margin-top: 1px;
+        color: var(--text-light)
+    }
+
+.bil-payment-note-cash {
+    background: rgba(111,143,114,.08);
+    border-color: rgba(111,143,114,.18);
+    color: var(--success,#6F8F72)
+}
+
+    .bil-payment-note-cash i {
+        color: var(--success,#6F8F72)
+    }
+
+.bil-payment-note-gcash {
+    background: rgba(78,115,223,.08);
+    border-color: rgba(78,115,223,.18);
+    color: var(--blue,#4E73DF)
+}
+
+    .bil-payment-note-gcash i {
+        color: var(--blue,#4E73DF)
+    }
+
+@media(max-width:767px) {
+    .bil-payment-methods {
+        grid-template-columns: 1fr
+    }
+}

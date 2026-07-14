@@ -1,0 +1,389 @@
+﻿@model HotelManagementERP.ViewModel.Billing.BillingDetailsViewModel
+
+@{
+    ViewData["Title"] = "Billing Details";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="bil-page">
+    <div class="bil-toolbar">
+        <div>
+            <h2>Billing Details</h2>
+            <p>Review charges and receive final payment from the guest.</p>
+        </div>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back
+        </a>
+    </div>
+
+    <form asp-action="ReceivePayment" method="post" id="receivePaymentForm">
+        @Html.AntiForgeryToken()
+        <input asp-for="CheckoutId" type="hidden" />
+
+        <div class="bil-detail-grid">
+            <div>
+                <div class="bil-card bil-detail-card bil-tone-guest">
+                    <div class="bil-card-header">
+                        <div>
+                            <h5><i class="bi bi-person-circle"></i>Guest Information</h5>
+                            <small>Guest and room reference for this billing.</small>
+                        </div>
+                    </div>
+
+                    <div class="bil-info-grid">
+                        <div class="bil-info-item">
+                            <small>Guest</small>
+                            <strong>@Model.GuestName</strong>
+                        </div>
+
+                        <div class="bil-info-item">
+                            <small>Room</small>
+                            <strong>@Model.RoomNumber</strong>
+                        </div>
+
+                        <div class="bil-info-item bil-info-full">
+                            <small>Currency</small>
+                            <strong>@Model.Currency</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bil-card bil-detail-card bil-tone-stay">
+                    <div class="bil-card-header">
+                        <div>
+                            <h5><i class="bi bi-clock-history"></i>Stay Information</h5>
+                            <small>Stay dates used for charge computation.</small>
+                        </div>
+                    </div>
+
+                    <div class="bil-info-grid">
+                        <div class="bil-info-item">
+                            <small>Check In</small>
+                            <strong>@Model.CheckInDate.ToString("MMM dd, yyyy hh:mm tt")</strong>
+                        </div>
+
+                        <div class="bil-info-item">
+                            <small>Check Out</small>
+                            <strong>@Model.CheckOutDate.ToString("MMM dd, yyyy hh:mm tt")</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bil-card bil-detail-card bil-tone-payment">
+                    <div class="bil-card-header">
+                        <div>
+                            <h5><i class="bi bi-credit-card"></i>Payment Information</h5>
+                            <small>Select payment method and confirm the received amount.</small>
+                        </div>
+                    </div>
+
+                    <div class="bil-payment-methods">
+                        <label class="bil-payment-option" data-payment-option="Cash">
+                            <input type="radio" name="PaymentMethodOption" value="Cash" />
+                            <span class="bil-payment-icon">
+                                <i class="bi bi-cash-coin"></i>
+                            </span>
+                            <span>
+                                <strong>Cash</strong>
+                                <small>Receive cash and calculate change.</small>
+                            </span>
+                        </label>
+
+                        <label class="bil-payment-option" data-payment-option="GCash">
+                            <input type="radio" name="PaymentMethodOption" value="GCash" />
+                            <span class="bil-payment-icon">
+                                <i class="bi bi-phone"></i>
+                            </span>
+                            <span>
+                                <strong>GCash</strong>
+                                <small>Confirm receipt using reference number.</small>
+                            </span>
+                        </label>
+                    </div>
+
+                    <input asp-for="PaymentMethod" id="PaymentMethod" type="hidden" />
+
+                    <div class="bil-form-grid bil-payment-grid">
+                        <div class="bil-form-field bil-reference-field" id="ReferenceNumberDiv">
+                            <label asp-for="ReferenceNumber" class="form-label">GCash Reference Number</label>
+                            <input asp-for="ReferenceNumber"
+                                   id="ReferenceNumber"
+                                   class="form-control"
+                                   placeholder="Enter GCash reference number" />
+                        </div>
+
+                        <div class="bil-form-field">
+                            <label asp-for="AmountReceived" class="form-label">Amount Received</label>
+                            <input asp-for="AmountReceived"
+                                   id="AmountReceived"
+                                   class="form-control"
+                                   placeholder="0.00"
+                                   autocomplete="off" />
+                            <span asp-validation-for="AmountReceived" class="text-danger small"></span>
+                        </div>
+
+                        <div class="bil-form-field">
+                            <label class="form-label">Grand Total</label>
+                            <input id="GrandTotal"
+                                   class="form-control fw-bold bil-money-readonly"
+                                   value="@Model.GrandTotal.ToString("N2")"
+                                   readonly />
+                        </div>
+
+                        <div class="bil-form-field">
+                            <label class="form-label">Change</label>
+                            <input id="ChangeAmount"
+                                   name="ChangeAmount"
+                                   class="form-control fw-bold bil-money-readonly"
+                                   readonly />
+                        </div>
+
+                        <div class="bil-form-field bil-info-full">
+                            <label asp-for="Remarks" class="form-label">Remarks</label>
+                            <textarea asp-for="Remarks"
+                                      class="form-control"
+                                      rows="3"
+                                      placeholder="Optional payment remarks"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="bil-payment-note" id="PaymentNote">
+                        <i class="bi bi-info-circle"></i>
+                        <span>Select a payment method to continue.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="bil-card bil-detail-card bil-tone-charges">
+                    <div class="bil-card-header">
+                        <div>
+                            <h5><i class="bi bi-cash-stack"></i>Charge Summary</h5>
+                            <small>Calculated charges before payment completion.</small>
+                        </div>
+                    </div>
+
+                    <div class="bil-charge-row">
+                        <span>Room Charge</span>
+                        <strong>₱@Model.RoomCharge.ToString("N2")</strong>
+                    </div>
+
+                    <div class="bil-charge-row">
+                        <span>Late Checkout Fee</span>
+                        <strong>₱@Model.LateCheckoutFee.ToString("N2")</strong>
+                    </div>
+
+                    <div class="bil-charge-row">
+                        <span>Damage Charges</span>
+                        <strong>₱@Model.DamageCharges.ToString("N2")</strong>
+                    </div>
+
+                    <div class="bil-charge-row">
+                        <span>Other Charges</span>
+                        <strong>₱@Model.OtherCharges.ToString("N2")</strong>
+                    </div>
+
+                    <div class="bil-charge-row">
+                        <span>Subtotal</span>
+                        <strong>₱@Model.SubTotal.ToString("N2")</strong>
+                    </div>
+
+                    <div class="bil-charge-row">
+                        <span>Tax (@Model.TaxRate%)</span>
+                        <strong>₱@Model.TaxAmount.ToString("N2")</strong>
+                    </div>
+
+                    <div class="bil-charge-row">
+                        <span>Service Charge (@Model.ServiceChargeRate%)</span>
+                        <strong>₱@Model.ServiceChargeAmount.ToString("N2")</strong>
+                    </div>
+
+                    <div class="bil-charge-row bil-charge-total">
+                        <span>Grand Total</span>
+                        <strong>₱@Model.GrandTotal.ToString("N2")</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bil-form-actions">
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Back
+            </a>
+
+            <button type="button" id="completePaymentBtn" class="btn btn-success">
+                <i class="bi bi-cash-coin me-1"></i>Complete Payment
+            </button>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    @if (TempData["Success"] != null)
+    {
+        <script>
+            Swal.fire({
+                icon: "success",
+                title: "Success",
+                text: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Success"]))
+            });
+        </script>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <script>
+            Swal.fire({
+                icon: "error",
+                title: "Error",
+                text: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Error"]))
+            });
+        </script>
+    }
+
+    @if (TempData["Info"] != null)
+    {
+        <script>
+            Swal.fire({
+                icon: "info",
+                title: "Notice",
+                text: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Info"]))
+            });
+        </script>
+    }
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const form = document.getElementById("receivePaymentForm");
+            const completePaymentBtn = document.getElementById("completePaymentBtn");
+            const amount = document.getElementById("AmountReceived");
+            const total = document.getElementById("GrandTotal");
+            const change = document.getElementById("ChangeAmount");
+            const payment = document.getElementById("PaymentMethod");
+            const referenceWrapper = document.getElementById("ReferenceNumberDiv");
+            const referenceInput = document.getElementById("ReferenceNumber");
+            const paymentOptions = document.querySelectorAll(".bil-payment-option");
+            const paymentNote = document.getElementById("PaymentNote");
+
+            const parseMoney = value => {
+                return parseFloat(String(value || "0").replace(/,/g, "")) || 0;
+            };
+
+            function calculateChange() {
+                const received = parseMoney(amount.value);
+                const grandTotal = parseMoney(total.value);
+                const result = received - grandTotal;
+
+                change.value = result >= 0 ? result.toFixed(2) : "0.00";
+            }
+
+            function setPaymentMethod(method) {
+                payment.value = method;
+
+                paymentOptions.forEach(option => {
+                    const isSelected = option.dataset.paymentOption === method;
+                    option.classList.toggle("active", isSelected);
+
+                    const radio = option.querySelector("input");
+                    if (radio) radio.checked = isSelected;
+                });
+
+                if (method === "GCash") {
+                    referenceWrapper.style.display = "block";
+                    referenceInput.required = true;
+
+                    if (paymentNote) {
+                        paymentNote.className = "bil-payment-note bil-payment-note-gcash";
+                        paymentNote.innerHTML = '<i class="bi bi-phone"></i><span>Confirm the GCash receipt and enter the reference number before completing payment.</span>';
+                    }
+                }
+                else if (method === "Cash") {
+                    referenceWrapper.style.display = "none";
+                    referenceInput.required = false;
+                    referenceInput.value = "";
+
+                    if (paymentNote) {
+                        paymentNote.className = "bil-payment-note bil-payment-note-cash";
+                        paymentNote.innerHTML = '<i class="bi bi-cash-coin"></i><span>Cash payment selected. Enter the amount received to calculate change.</span>';
+                    }
+                }
+                else {
+                    referenceWrapper.style.display = "none";
+                    referenceInput.required = false;
+
+                    if (paymentNote) {
+                        paymentNote.className = "bil-payment-note";
+                        paymentNote.innerHTML = '<i class="bi bi-info-circle"></i><span>Select a payment method to continue.</span>';
+                    }
+                }
+            }
+
+            paymentOptions.forEach(option => {
+                option.addEventListener("click", function () {
+                    setPaymentMethod(option.dataset.paymentOption);
+                });
+            });
+
+            amount.addEventListener("input", calculateChange);
+
+            completePaymentBtn.addEventListener("click", function () {
+                const received = parseMoney(amount.value);
+                const grandTotal = parseMoney(total.value);
+                const method = payment.value;
+
+                if (!method) {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "Payment Method Required",
+                        text: "Please select Cash or GCash."
+                    });
+                    return;
+                }
+
+                if (method === "GCash" && (!referenceInput.value || referenceInput.value.trim() === "")) {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "Reference Number Required",
+                        text: "Please enter the GCash reference number after confirming the receipt."
+                    });
+                    return;
+                }
+
+                if (received < grandTotal) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Insufficient Payment",
+                        text: "Amount received must be equal to or greater than the grand total."
+                    });
+                    return;
+                }
+
+                const referenceText = method === "GCash"
+                    ? ` Reference No: ${referenceInput.value.trim()}`
+                    : "";
+
+                Swal.fire({
+                    title: "Complete Payment?",
+                    text: `Confirm ${method} payment of ₱${received.toFixed(2)}.${referenceText}`,
+                    icon: "question",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes, Complete Payment",
+                    cancelButtonText: "Cancel",
+                    confirmButtonColor: "#C9A56B",
+                    cancelButtonColor: "#6c757d"
+                }).then(result => {
+                    if (result.isConfirmed) {
+                        completePaymentBtn.disabled = true;
+                        completePaymentBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Processing...';
+                        form.submit();
+                    }
+                });
+            });
+
+            setPaymentMethod(payment.value);
+            calculateChange();
+        });
+    </script>
+}

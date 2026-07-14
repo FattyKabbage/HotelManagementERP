@@ -1,0 +1,221 @@
+﻿@model HotelManagementERP.ViewModel.AuditTrail.AuditTrailIndexViewModel
+
+@{
+    ViewData["Title"] = "Audit Trail";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="audit-page">
+    <div class="audit-hero">
+        <div>
+            <span>System Accountability</span>
+            <h2>Audit Trail</h2>
+            <p>Track user actions, module changes, and system modifications across SOJOURN ERP.</p>
+        </div>
+
+        <div class="audit-hero-icon">
+            <i class="bi bi-shield-check"></i>
+        </div>
+    </div>
+
+    <div class="audit-kpi-grid">
+        <div class="audit-kpi-card">
+            <div>
+                <span>Total Logs</span>
+                <strong>@Model.TotalRecords</strong>
+            </div>
+            <i class="bi bi-journal-text"></i>
+        </div>
+
+        <div class="audit-kpi-card">
+            <div>
+                <span>Created</span>
+                <strong>@Model.CreatedCount</strong>
+            </div>
+            <i class="bi bi-plus-circle"></i>
+        </div>
+
+        <div class="audit-kpi-card">
+            <div>
+                <span>Updated</span>
+                <strong>@Model.UpdatedCount</strong>
+            </div>
+            <i class="bi bi-pencil-square"></i>
+        </div>
+
+        <div class="audit-kpi-card">
+            <div>
+                <span>Today</span>
+                <strong>@Model.TodayCount</strong>
+            </div>
+            <i class="bi bi-calendar-day"></i>
+        </div>
+    </div>
+
+    <div class="audit-card">
+        <form method="get" class="audit-filter">
+            <input type="text"
+                   name="searchTerm"
+                   value="@Model.SearchTerm"
+                   class="form-control"
+                   placeholder="Search user, role, module, action..." />
+
+            <select name="module" class="form-select">
+                <option value="All">All Modules</option>
+
+                @foreach (var item in Model.Modules)
+                {
+                    <option value="@item" selected="@(Model.Module == item)">
+                        @item
+                    </option>
+                }
+            </select>
+
+            <select name="action" class="form-select">
+                <option value="All">All Actions</option>
+
+                @foreach (var item in Model.Actions)
+                {
+                    <option value="@item" selected="@(Model.Action == item)">
+                        @item
+                    </option>
+                }
+            </select>
+
+            <input type="date"
+                   name="fromDate"
+                   value="@(Model.FromDate?.ToString("yyyy-MM-dd"))"
+                   class="form-control" />
+
+            <input type="date"
+                   name="toDate"
+                   value="@(Model.ToDate?.ToString("yyyy-MM-dd"))"
+                   class="form-control" />
+
+            <button type="submit" class="audit-filter-btn">
+                <i class="bi bi-funnel"></i>
+                Filter
+            </button>
+
+            <a asp-action="Index" class="audit-reset-btn">
+                Reset
+            </a>
+        </form>
+    </div>
+
+    <div class="audit-card">
+        <div class="audit-card-head">
+            <div>
+                <h5>Activity Records</h5>
+                <small>@Model.TotalRecords record(s) found</small>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table audit-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Action</th>
+                        <th>Module</th>
+                        <th>Description</th>
+                        <th></th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.Logs.Any())
+                    {
+                        foreach (var item in Model.Logs)
+                        {
+                            <tr>
+                                <td class="audit-date-cell">
+                                    @item.CreatedAt.ToString("MMM dd, yyyy hh:mm tt")
+                                </td>
+
+                                <td>@item.UserName</td>
+
+                                <td>
+                                    <span class="audit-role">@item.UserRole</span>
+                                </td>
+
+                                <td>
+                                    <span class="@AuditActionClass(item.Action)">
+                                        @item.Action
+                                    </span>
+                                </td>
+
+                                <td>@item.Module</td>
+
+                                <td>@item.Description</td>
+
+                                <td class="text-end">
+                                    <a asp-action="Details"
+                                       asp-route-id="@item.Id"
+                                       class="audit-details-btn">
+                                        View
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7">
+                                <div class="audit-empty">
+                                    <i class="bi bi-journal-x"></i>
+                                    <span>No audit records found.</span>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <div class="audit-pager">
+                <a asp-action="Index"
+                   asp-route-searchTerm="@Model.SearchTerm"
+                   asp-route-module="@Model.Module"
+                   asp-route-action="@Model.Action"
+                   asp-route-fromDate="@(Model.FromDate?.ToString("yyyy-MM-dd"))"
+                   asp-route-toDate="@(Model.ToDate?.ToString("yyyy-MM-dd"))"
+                   asp-route-page="@(Model.Page - 1)"
+                   class="@(Model.Page == 1 ? "disabled" : "")">
+                    Prev
+                </a>
+
+                <span>Page @Model.Page of @Model.TotalPages</span>
+
+                <a asp-action="Index"
+                   asp-route-searchTerm="@Model.SearchTerm"
+                   asp-route-module="@Model.Module"
+                   asp-route-action="@Model.Action"
+                   asp-route-fromDate="@(Model.FromDate?.ToString("yyyy-MM-dd"))"
+                   asp-route-toDate="@(Model.ToDate?.ToString("yyyy-MM-dd"))"
+                   asp-route-page="@(Model.Page + 1)"
+                   class="@(Model.Page == Model.TotalPages ? "disabled" : "")">
+                    Next
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+@functions {
+    private static string AuditActionClass(string action)
+    {
+        return action switch
+        {
+            "Created" => "audit-action audit-success",
+            "Updated" => "audit-action audit-warning",
+            "Deleted" => "audit-action audit-danger",
+            _ => "audit-action audit-muted"
+        };
+    }
+}

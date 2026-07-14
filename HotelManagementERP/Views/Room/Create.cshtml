@@ -1,0 +1,160 @@
+﻿@model HotelManagementERP.ViewModel.Room.CreateRoomViewModel
+
+@{
+    ViewData["Title"] = "Add Room";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="room-page">
+    <div class="room-toolbar-header">
+        <div>
+            <h2>Add New Room</h2>
+            <p>Create a room record, assign its floor, room type, image, and smoking policy.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back to Rooms
+        </a>
+    </div>
+
+    <div class="room-panel">
+        <div class="room-panel-header">
+            <div>
+                <h5>Room Setup</h5>
+                <small>Room number is generated based on the selected floor.</small>
+            </div>
+        </div>
+
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="room-form-grid">
+                <div class="room-form-field">
+                    <label asp-for="Floor" class="form-label"></label>
+                    <input asp-for="Floor" id="Floor" type="number" min="1" class="form-control" />
+                    <span asp-validation-for="Floor" class="text-danger small"></span>
+                </div>
+
+                <div class="room-form-field">
+                    <label asp-for="RoomNumber" class="form-label"></label>
+                    <input asp-for="RoomNumber" id="RoomNumber" readonly class="form-control" />
+                    <small class="room-help-text">Auto-generated after selecting floor.</small>
+                </div>
+
+                <div class="room-form-field">
+                    <label asp-for="RoomTypeId" class="form-label"></label>
+                    <select asp-for="RoomTypeId" id="RoomTypeId" class="form-select">
+                        <option value="">Select Room Type</option>
+                        @foreach (var item in ViewBag.RoomTypes)
+                        {
+                            <option value="@item.Id">@item.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="RoomTypeId" class="text-danger small"></span>
+                </div>
+
+                <div class="room-form-field">
+                    <label asp-for="ImageFile" class="form-label">Room Image</label>
+                    <input asp-for="ImageFile" class="form-control" />
+                    <span asp-validation-for="ImageFile" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="room-readonly-panel">
+                <h5>Room Type Information</h5>
+
+                <div class="room-readonly-grid">
+                    <div class="room-form-field">
+                        <label class="form-label">Price</label>
+                        <input id="Price" class="form-control" readonly />
+                    </div>
+
+                    <div class="room-form-field">
+                        <label class="form-label">Capacity</label>
+                        <input id="Capacity" class="form-control" readonly />
+                    </div>
+
+                    <div class="room-form-field">
+                        <label class="form-label">Bed Type</label>
+                        <input id="BedType" class="form-control" readonly />
+                    </div>
+
+                    <div class="room-form-field">
+                        <label class="form-label">View Type</label>
+                        <input id="ViewType" class="form-control" readonly />
+                    </div>
+
+                    <div class="room-form-field room-form-full">
+                        <label class="form-label">Description</label>
+                        <textarea id="Description" rows="3" class="form-control" readonly></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="room-switch-box">
+                <input asp-for="IsSmoking" class="form-check-input" />
+                <label asp-for="IsSmoking" class="form-check-label">Smoking Allowed</label>
+            </div>
+
+            <div class="room-form-actions">
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle me-1"></i>Save Room
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    @if (TempData["Success"] != null)
+    {
+        <script>
+            Swal.fire({
+                icon: "success",
+                title: "Success",
+                text: "@TempData["Success"]"
+            });
+        </script>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <script>
+            Swal.fire({
+                icon: "error",
+                title: "Error",
+                text: "@TempData["Error"]"
+            });
+        </script>
+    }
+
+    <script>
+        $("#Floor").change(function () {
+            $.get("/Room/GenerateRoomNumber",
+                {
+                    floor: $(this).val()
+                },
+                function (number) {
+                    $("#RoomNumber").val(number);
+                });
+        });
+
+        $("#RoomTypeId").change(function () {
+            $.get("/Room/GetRoomType",
+                {
+                    id: $(this).val()
+                },
+                function (room) {
+                    $("#Price").val(room.price);
+                    $("#Capacity").val(room.capacity);
+                    $("#BedType").val(room.bedType);
+                    $("#ViewType").val(room.viewType);
+                    $("#Description").val(room.description);
+                });
+        });
+    </script>
+}

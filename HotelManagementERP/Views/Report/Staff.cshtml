@@ -1,0 +1,144 @@
+﻿@model HotelManagementERP.ViewModel.Reports.StaffReportPageViewModel
+
+@{
+    ViewData["Title"] = "Staff Report";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Staff Report</h2>
+            <p class="text-muted mb-0">Employee records and account status.</p>
+        </div>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Back
+        </a>
+    </div>
+
+    <form method="get" class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <div class="row">
+
+                <div class="col-md-10">
+                    <label>Search</label>
+                    <input asp-for="SearchTerm"
+                           class="form-control"
+                           placeholder="Employee No., Name or Email" />
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <button class="btn btn-primary w-100">
+                        Generate
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+
+    <div class="row mb-4">
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6>Total Employees</h6>
+                    <h4>@Model.TotalEmployees</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6>Active</h6>
+                    <h4>@Model.ActiveEmployees</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6>Inactive</h6>
+                    <h4>@Model.InactiveEmployees</h4>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm border-0">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>Employee No.</th>
+                        <th>Staff Name</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (Model.Records.Any())
+                    {
+                        @foreach (var item in Model.Records)
+                        {
+                            <tr>
+
+                                <td>@item.EmployeeNo</td>
+
+                                <td>@item.StaffName</td>
+
+                                <td>@item.Role</td>
+
+                                <td>
+
+                                    @if (item.IsActive)
+                                    {
+                                        <span class="badge bg-success">
+                                            Active
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">
+                                            Inactive
+                                        </span>
+                                    }
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center py-4">
+                                No staff records found.
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>

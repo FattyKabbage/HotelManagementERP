@@ -1,0 +1,184 @@
+﻿@model HotelManagementERP.ViewModel.Dashboard.HousekeepingDashboardViewModel
+@{
+    ViewData["Title"] = "Housekeeping Dashboard";
+    var ranges = new[] { ("Today", "Today"), ("Yesterday", "Yesterday"), ("Last7Days", "Last 7 Days"), ("Last30Days", "Last 30 Days"), ("ThisMonth", "This Month"), ("LastMonth", "Last Month"), ("Custom", "Custom") };
+}
+
+<div class="hm-dashboard">
+    <div class="hm-hero-card">
+        <div>
+            <h2>Housekeeping Dashboard</h2>
+            <p>Monitor cleaning workload, inspection queues, and room readiness.</p>
+        </div>
+        <form method="get" class="hm-filter-form" asp-controller="Dashboard" asp-action="Housekeeping">
+            <select name="range" class="form-select form-select-sm hm-filter-control">
+                @foreach (var item in ranges)
+                {
+                    <option value="@item.Item1" selected="@(Model.Filter.Range == item.Item1)">@item.Item2</option>
+                }
+            </select>
+            <input type="date" name="startDate" value="@(Model.Filter.StartDate?.ToString("yyyy-MM-dd"))" class="form-control form-control-sm hm-filter-control" />
+            <input type="date" name="endDate" value="@(Model.Filter.EndDate?.ToString("yyyy-MM-dd"))" class="form-control form-control-sm hm-filter-control" />
+            <button type="submit" class="hm-filter-btn"><i class="bi bi-funnel"></i>Apply</button>
+        </form>
+    </div>
+
+    <div class="hm-kpi-row">
+        @foreach (var kpi in Model.KPIs)
+        {
+            <div class="hm-kpi-card">
+                <div class="hm-kpi-left">
+                    <div class="hm-kpi-icon @ToneClass(kpi.Color)">
+                        <i class="bi @kpi.Icon"></i>
+                    </div>
+                    <div class="hm-kpi-meta">
+                        <span>@kpi.Title</span>
+                        <small>@kpi.Description</small>
+                    </div>
+                </div>
+                <div class="hm-kpi-value">@kpi.Value</div>
+            </div>
+        }
+    </div>
+
+    <div class="hm-work-grid">
+        <div class="hm-card hm-table-card">
+            <div class="hm-card-header">
+                <div>
+                    <h5>Recent Tasks</h5>
+                    <small>Latest housekeeping room activity.</small>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table hm-table js-paged-table" data-page-size="3">
+                    <thead>
+                        <tr>
+                            <th>Room</th>
+                            <th>Room Type</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.RecentTasks.Any())
+                        {
+                            foreach (var task in Model.RecentTasks)
+                            {
+                                <tr data-row>
+                                    <td class="fw-semibold">@task.Title</td>
+                                    <td>@task.Subtitle</td>
+                                    <td><span class="@StatusTextClass(task.Status)">@task.Status</span></td>
+                                    <td>@task.Date</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr><td colspan="4" class="text-center text-muted py-4">No housekeeping tasks found.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="dashboard-pager" data-dashboard-pager></div>
+        </div>
+
+        <div class="hm-card hm-table-card">
+            <div class="hm-card-header">
+                <div>
+                    <h5>Inspection Queue</h5>
+                    <small>Rooms requiring review before release.</small>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table hm-table js-paged-table" data-page-size="3">
+                    <thead>
+                        <tr>
+                            <th>Room</th>
+                            <th>Room Type</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.RoomsNeedingInspection.Any())
+                        {
+                            foreach (var item in Model.RoomsNeedingInspection)
+                            {
+                                <tr data-row>
+                                    <td class="fw-semibold">@item.Title</td>
+                                    <td>@item.Subtitle</td>
+                                    <td><span class="@StatusTextClass(item.Status)">@item.Status</span></td>
+                                    <td>@item.Date</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr><td colspan="4" class="text-center text-muted py-4">No rooms need inspection.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="dashboard-pager" data-dashboard-pager></div>
+        </div>
+    </div>
+
+    <div class="hm-room-section">
+        <div class="hm-card-header">
+            <div>
+                <h5>Room Readiness Board</h5>
+                <small>Occupied and available rooms only.</small>
+            </div>
+        </div>
+
+        <div class="hm-room-grid">
+            @if (Model.RoomDisplays.Any())
+            {
+                foreach (var room in Model.RoomDisplays)
+                {
+                    <div class="hm-room-card">
+                        <img src="@(string.IsNullOrEmpty(room.ImagePath) ? "/images/default-room.jpg" : room.ImagePath)" onerror="this.src='/images/default-room.jpg';" alt="Room Image">
+                        <div class="hm-room-body">
+                            <div class="hm-room-top">
+                                <div>
+                                    <h5>@room.RoomNumber</h5>
+                                    <span>@room.RoomType</span>
+                                </div>
+                                <strong class="@StatusTextClass(room.Status)">@room.Status</strong>
+                            </div>
+                            <small>Floor @room.Floor • @room.Capacity Guests</small>
+                           
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="hm-empty-room">No occupied or available rooms found.</div>
+            }
+        </div>
+    </div>
+</div>
+
+@functions {
+    private static string ToneClass(string color) => color switch
+    {
+        "success" => "hm-green",
+        "primary" => "hm-red",
+        "warning" => "hm-brown",
+        "danger" => "hm-danger",
+        "info" => "hm-gold",
+        _ => "hm-gold"
+    };
+
+    private static string StatusTextClass(string status)
+    {
+        status = status?.ToLower() ?? "";
+        if (status.Contains("available") || status.Contains("completed") || status.Contains("clean")) return "hm-status-text hm-status-success";
+        if (status.Contains("inspection")) return "hm-status-text hm-status-warning";
+        if (status.Contains("occupied")) return "hm-status-text hm-status-primary";
+        if (status.Contains("pending")) return "hm-status-text hm-status-muted";
+        if (status.Contains("damage")) return "hm-status-text hm-status-danger";
+        return "hm-status-text hm-status-muted";
+    }
+}

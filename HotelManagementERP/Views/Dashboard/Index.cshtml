@@ -1,0 +1,206 @@
+﻿@using System.Text.Json
+@model HotelManagementERP.ViewModel.Dashboard.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    var ranges = new[] { ("Today", "Today"), ("Yesterday", "Yesterday"), ("Last7Days", "Last 7 Days"), ("Last30Days", "Last 30 Days"), ("ThisMonth", "This Month"), ("LastMonth", "Last Month"), ("Custom", "Custom") };
+}
+
+<div class="dashboard-wrapper">
+    <div class="welcome-card">
+        <div>
+            <h2>Executive Dashboard</h2>
+            <p>Monitor hotel revenue, occupancy, reservations, and operational performance.</p>
+        </div>
+        <form method="get" class="dashboard-filter-form" asp-controller="Dashboard" asp-action="Admin">
+            <select name="range" class="form-select form-select-sm dashboard-filter-select">
+                @foreach (var item in ranges)
+                {
+                    <option value="@item.Item1" selected="@(Model.Filter.Range == item.Item1)">@item.Item2</option>
+                }
+            </select>
+            <input type="date" name="startDate" value="@(Model.Filter.StartDate?.ToString("yyyy-MM-dd"))" class="form-control form-control-sm dashboard-date-input" />
+            <input type="date" name="endDate" value="@(Model.Filter.EndDate?.ToString("yyyy-MM-dd"))" class="form-control form-control-sm dashboard-date-input" />
+            <button type="submit" class="calendar-btn">
+                <i class="bi bi-funnel"></i>
+                Apply
+            </button>
+        </form>
+    </div>
+
+    <div class="grid-4">
+        @foreach (var kpi in Model.ExecutiveKPIs)
+        {
+            <div class="dashboard-card dashboard-kpi-card hover-scale">
+                <div class="dashboard-kpi-info">
+                    <div class="icon-box @ToneClass(kpi.Color)">
+                        <i class="bi @kpi.Icon"></i>
+                    </div>
+                    <div>
+                        <div class="dashboard-card-title">@kpi.Title</div>
+                        <small class="text-muted">@kpi.Description</small>
+                    </div>
+                </div>
+                <div class="dashboard-number">@kpi.Value</div>
+            </div>
+        }
+    </div>
+
+    <div class="grid-2">
+        <div class="dashboard-card chart-box">
+            <div class="dashboard-section-header">
+                <div>
+                    <h5>@Model.RevenueChart.Title</h5>
+                    <small>Paid revenue within the selected date range.</small>
+                </div>
+            </div>
+            <canvas id="revenueChart"></canvas>
+        </div>
+
+        <div class="dashboard-card chart-box">
+            <div class="dashboard-section-header">
+                <div>
+                    <h5>@Model.OccupancyTrendChart.Title</h5>
+                    <small>Current occupied room percentage.</small>
+                </div>
+            </div>
+            <canvas id="occupancyChart"></canvas>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="dashboard-card">
+            <div class="dashboard-section-header">
+                <div>
+                    <h5>Business Insights</h5>
+                    <small>Management signals based on reservation and room activity.</small>
+                </div>
+            </div>
+
+            <div class="dashboard-insight-list">
+                @foreach (var insight in Model.BusinessInsights)
+                {
+                    <div class="dashboard-insight-row">
+                        <div>
+                            <div class="fw-semibold">@insight.Title</div>
+                            <small class="text-muted"><i class="bi @insight.Icon me-1"></i>Current period</small>
+                        </div>
+                        <span class="badge @BootstrapBg(insight.Color)">@insight.Value</span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="dashboard-section-header">
+                <div>
+                    <h5>Recent Reservations</h5>
+                    <small>Latest booking records for executive monitoring.</small>
+                </div>
+                <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Index", "Reservation")">View all</a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table dashboard-table js-paged-table" data-page-size="6">
+                    <thead>
+                        <tr>
+                            <th>Reservation</th>
+                            <th>Guest</th>
+                            <th>Room</th>
+                            <th>Status</th>
+                            <th>Check-in</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.RecentReservations.Any())
+                        {
+                            foreach (var item in Model.RecentReservations)
+                            {
+                                <tr data-row>
+                                    <td class="fw-semibold">@item.ReservationNo</td>
+                                    <td>@item.Guest</td>
+                                    <td>@item.Room</td>
+                                    <td><span class="badge @BadgeClass(item.Status)">@item.Status</span></td>
+                                    <td>@item.CheckIn.ToString("yyyy-MM-dd")</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr><td colspan="5" class="text-center text-muted py-4">No recent reservations found.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="dashboard-pager" data-dashboard-pager></div>
+        </div>
+    </div>
+
+    <div class="grid-4">
+        @foreach (var action in Model.QuickActions)
+        {
+            <a class="action-card @ToneClass(action.Color)" href="@Url.Action(action.Action, action.Controller)">
+                <i class="bi @action.Icon fs-1"></i>
+                <h5>@action.Title</h5>
+                <p>Open module</p>
+            </a>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+    <script>
+        (() => {
+        DashboardUI.lineChart("revenueChart", {
+        labels: @Html.Raw(JsonSerializer.Serialize(Model.RevenueChart.Labels)),
+        values: @Html.Raw(JsonSerializer.Serialize(Model.RevenueChart.Values)),
+        label: "Revenue",
+        backgroundColor: "rgba(13,110,253,.08)",
+        borderColor: "rgba(13,110,253,.9)"
+        });
+
+        DashboardUI.lineChart("occupancyChart", {
+        labels: @Html.Raw(JsonSerializer.Serialize(Model.OccupancyTrendChart.Labels)),
+        values: @Html.Raw(JsonSerializer.Serialize(Model.OccupancyTrendChart.Values)),
+        label: "Occupancy %",
+        max: 100,
+        backgroundColor: "rgba(25,135,84,.1)",
+        borderColor: "rgba(25,135,84,.9)"
+        });
+        })();
+    </script>
+}
+
+@functions {
+    private static string ToneClass(string color) => color switch
+    {
+        "success" => "room-color",
+        "primary" => "booking-color",
+        "warning" => "housekeeping-color",
+        "danger" => "danger-color",
+        "info" => "guest-color",
+        _ => "guest-color"
+    };
+
+    private static string BootstrapBg(string color) => color switch
+    {
+        "success" => "bg-success",
+        "primary" => "bg-primary",
+        "warning" => "bg-warning text-dark",
+        "danger" => "bg-danger",
+        "info" => "bg-info text-dark",
+        "secondary" => "bg-secondary",
+        _ => "bg-primary"
+    };
+
+    private static string BadgeClass(string status)
+    {
+        status = status?.ToLower() ?? "";
+        if (status.Contains("confirmed") || status.Contains("checked")) return "bg-success";
+        if (status.Contains("pending")) return "bg-warning text-dark";
+        if (status.Contains("cancel")) return "bg-danger";
+        if (status.Contains("reserved")) return "bg-primary";
+        return "bg-secondary";
+    }
+}

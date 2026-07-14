@@ -1,0 +1,44 @@
+﻿@model IEnumerable<HotelManagementERP.ViewModel.Room.RoomViewModel>
+
+<div class="room-panel">
+    <div class="room-panel-header">
+        <div>
+            <h5>Room Cards</h5>
+            <small>Visual room availability and pricing overview.</small>
+        </div>
+    </div>
+
+    <div class="room-grid" id="roomCardGrid" data-room-card-grid data-page-size="8">
+        @foreach (var room in Model)
+        {
+            var statusClass = room.Status?.ToLower() ?? "inactive";
+            <div class="room-card"
+                 data-room-card
+                 data-room-id="@room.Id"
+                 data-room-search="@($"{room.RoomNumber} {room.RoomType}".ToLower())"
+                 data-room-status="@statusClass">
+
+                <img src="@(string.IsNullOrEmpty(room.ImagePath) ? "/images/default-room.jpg" : room.ImagePath)"
+                     onerror="this.src='/images/default-room.jpg';"
+                     alt="Room Image">
+
+                <div class="room-body">
+                    <h3>Room @room.RoomNumber</h3>
+                    <div class="room-type">@room.RoomType</div>
+                    <small>Floor @room.Floor • @room.Capacity Guests</small>
+                    <h4>₱@room.Price.ToString("N0")</h4>
+                    <span class="room-status status-@statusClass">@room.Status</span>
+                </div>
+            </div>
+        }
+
+        @if (!Model.Any())
+        {
+            <div class="room-empty">No rooms found.</div>
+        }
+    </div>
+
+    <div class="room-pager" data-room-card-pager></div>
+</div>
+
+<partial name="_RoomModal" />

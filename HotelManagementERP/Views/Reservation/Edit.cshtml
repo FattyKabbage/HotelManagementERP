@@ -1,0 +1,125 @@
+﻿@model HotelManagementERP.ViewModel.Reservation.EditReservationViewModel
+@{
+    ViewData["Title"] = "Edit Reservation";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="rsv-page">
+    <div class="rsv-toolbar">
+        <div>
+            <h2>Edit Reservation</h2>
+            <p>Update reservation stay details while preserving billing information.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back
+        </a>
+    </div>
+
+    <div class="rsv-card">
+        <div class="rsv-card-header">
+            <div>
+                <h5>Reservation Form</h5>
+                <small>Modify guest, room, dates, occupancy, and special request details.</small>
+            </div>
+        </div>
+
+        <form asp-action="Edit" method="post">
+            @Html.AntiForgeryToken()
+            <input asp-for="Id" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="rsv-form-grid">
+                <div class="rsv-form-field">
+                    <label class="form-label">Guest</label>
+                    <select asp-for="GuestId" class="form-select">
+                        <option value="">Select Guest</option>
+                        @foreach (var guest in ViewBag.Guests)
+                        {
+                            <option value="@guest.Id">@guest.FirstName @guest.LastName</option>
+                        }
+                    </select>
+                    <span asp-validation-for="GuestId" class="text-danger small"></span>
+                </div>
+
+                <div class="rsv-form-field">
+                    <label class="form-label">Room</label>
+                    <select asp-for="RoomId" class="form-select">
+                        <option value="">Select Room</option>
+                        @foreach (var room in ViewBag.Rooms)
+                        {
+                            <option value="@room.Id">Room @room.RoomNumber</option>
+                        }
+                    </select>
+                    <span asp-validation-for="RoomId" class="text-danger small"></span>
+                </div>
+
+                <div class="rsv-form-field">
+                    <label asp-for="CheckInDate" class="form-label"></label>
+                    <input asp-for="CheckInDate" type="date" class="form-control" />
+                    <span asp-validation-for="CheckInDate" class="text-danger small"></span>
+                </div>
+
+                <div class="rsv-form-field">
+                    <label asp-for="CheckOutDate" class="form-label"></label>
+                    <input asp-for="CheckOutDate" type="date" class="form-control" />
+                    <span asp-validation-for="CheckOutDate" class="text-danger small"></span>
+                </div>
+
+                <div class="rsv-form-field">
+                    <label asp-for="Adults" class="form-label"></label>
+                    <input asp-for="Adults" class="form-control" />
+                    <span asp-validation-for="Adults" class="text-danger small"></span>
+                </div>
+
+                <div class="rsv-form-field">
+                    <label asp-for="Children" class="form-label"></label>
+                    <input asp-for="Children" class="form-control" />
+                    <span asp-validation-for="Children" class="text-danger small"></span>
+                </div>
+
+                <div class="rsv-form-field rsv-form-full">
+                    <label asp-for="SpecialRequest" class="form-label"></label>
+                    <textarea asp-for="SpecialRequest" rows="3" class="form-control"></textarea>
+                    <span asp-validation-for="SpecialRequest" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="rsv-readonly-grid">
+                <div class="rsv-readonly-box">
+                    <small>Total Amount</small>
+                    <strong>₱@Model.TotalAmount.ToString("N2")</strong>
+                </div>
+                <div class="rsv-readonly-box">
+                    <small>Down Payment</small>
+                    <strong>₱@Model.DownPayment.ToString("N2")</strong>
+                </div>
+                <div class="rsv-readonly-box">
+                    <small>Payment Status</small>
+                    <strong class="@StatusTextClass(Model.PaymentStatus)">@Model.PaymentStatus</strong>
+                </div>
+            </div>
+
+            <div class="rsv-form-actions">
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-1"></i>Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+@functions {
+    private static string StatusTextClass(string status)
+    {
+        status = status?.ToLower() ?? "";
+        if (status.Contains("paid") || status.Contains("confirmed") || status.Contains("checked")) return "rsv-status rsv-success";
+        if (status.Contains("pending") || status.Contains("awaiting")) return "rsv-status rsv-warning";
+        if (status.Contains("cancel") || status.Contains("unpaid") || status.Contains("failed")) return "rsv-status rsv-danger";
+        return "rsv-status rsv-muted";
+    }
+}

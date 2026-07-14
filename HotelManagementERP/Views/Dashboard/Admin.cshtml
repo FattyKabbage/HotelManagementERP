@@ -1,0 +1,185 @@
+﻿@using System.Text.Json
+@model HotelManagementERP.ViewModel.Dashboard.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    var ranges = new[] { ("Today", "Today"), ("Yesterday", "Yesterday"), ("Last7Days", "Last 7 Days"), ("Last30Days", "Last 30 Days"), ("ThisMonth", "This Month"), ("LastMonth", "Last Month"), ("Custom", "Custom") };
+}
+
+<div class="hm-dashboard">
+    <div class="hm-hero-card">
+        <div>
+            <h2>Executive Dashboard</h2>
+            <p>Monitor revenue, occupancy, reservations, and daily hotel performance.</p>
+        </div>
+        <form method="get" class="hm-filter-form" asp-controller="Dashboard" asp-action="Admin">
+            <select name="range" class="form-select form-select-sm hm-filter-control">
+                @foreach (var item in ranges)
+                {
+                    <option value="@item.Item1" selected="@(Model.Filter.Range == item.Item1)">@item.Item2</option>
+                }
+            </select>
+            <input type="date" name="startDate" value="@(Model.Filter.StartDate?.ToString("yyyy-MM-dd"))" class="form-control form-control-sm hm-filter-control" />
+            <input type="date" name="endDate" value="@(Model.Filter.EndDate?.ToString("yyyy-MM-dd"))" class="form-control form-control-sm hm-filter-control" />
+            <button type="submit" class="hm-filter-btn"><i class="bi bi-funnel"></i>Apply</button>
+        </form>
+    </div>
+
+    <div class="hm-kpi-row">
+        @foreach (var kpi in Model.ExecutiveKPIs)
+        {
+            <div class="hm-kpi-card">
+                <div class="hm-kpi-left">
+                    <div class="hm-kpi-icon @ToneClass(kpi.Color)">
+                        <i class="bi @kpi.Icon"></i>
+                    </div>
+                    <div class="hm-kpi-meta">
+                        <span>@kpi.Title</span>
+                        <small>@kpi.Description</small>
+                    </div>
+                </div>
+                <div class="hm-kpi-value">@kpi.Value</div>
+            </div>
+        }
+    </div>
+
+    <div class="hm-main-grid">
+        <div class="hm-left-column">
+            <div class="hm-card hm-chart-card">
+                <div class="hm-card-header">
+                    <div>
+                        <h5>@Model.OccupancyTrendChart.Title</h5>
+                        <small>Room utilization across the selected period.</small>
+                    </div>
+                </div>
+                <canvas id="occupancyChart"></canvas>
+            </div>
+
+            <div class="hm-card hm-chart-card">
+                <div class="hm-card-header">
+                    <div>
+                        <h5>@Model.RevenueChart.Title</h5>
+                        <small>Paid billing collections across the selected period.</small>
+                    </div>
+                </div>
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+
+        <div class="hm-right-column">
+            <div class="hm-card hm-donut-card">
+                <div class="hm-card-header">
+                    <div>
+                        <h5>@Model.ReservationStatusChart.Title</h5>
+                        <small>Reservation status distribution.</small>
+                    </div>
+                </div>
+                <canvas id="statusChart"></canvas>
+            </div>
+
+            <div class="hm-card hm-recent-card">
+                <div class="hm-card-header">
+                    <div>
+                        <h5>Recent Reservations</h5>
+                        <small>Latest booking activity.</small>
+                    </div>
+                    <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Index", "Reservation")">View all</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table hm-table js-paged-table" data-page-size="3">
+                        <thead>
+                            <tr>
+                                <th>Guest</th>
+                                <th>Room</th>
+                                <th>Status</th>
+                                <th>Check-in</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.RecentReservations.Any())
+                            {
+                                foreach (var item in Model.RecentReservations)
+                                {
+                                    <tr data-row>
+                                        <td class="fw-semibold">@item.Guest</td>
+                                        <td>@item.Room</td>
+                                        <td><span class="@StatusTextClass(item.Status)">@item.Status</span></td>
+                                        <td>@item.CheckIn.ToString("yyyy-MM-dd")</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr><td colspan="4" class="text-center text-muted py-4">No recent reservations found.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="dashboard-pager" data-dashboard-pager></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="hm-action-row">
+        @foreach (var action in Model.QuickActions)
+        {
+            <a class="hm-action-card @ToneClass(action.Color)" href="@Url.Action(action.Action, action.Controller)">
+                <i class="bi @action.Icon"></i>
+                <div>
+                    <h5>@action.Title</h5>
+                    <p>Open module</p>
+                </div>
+            </a>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+    <script>
+        (() => {
+        DashboardUI.lineChart("occupancyChart", {
+        labels: @Html.Raw(JsonSerializer.Serialize(Model.OccupancyTrendChart.Labels)),
+        values: @Html.Raw(JsonSerializer.Serialize(Model.OccupancyTrendChart.Values)),
+        label: "Occupancy %",
+        max: 100,
+        backgroundColor: "rgba(13,110,253,.08)",
+        borderColor: "rgba(13,110,253,.85)"
+        });
+
+        DashboardUI.lineChart("revenueChart", {
+        labels: @Html.Raw(JsonSerializer.Serialize(Model.RevenueChart.Labels)),
+        values: @Html.Raw(JsonSerializer.Serialize(Model.RevenueChart.Values)),
+        label: "Revenue",
+        backgroundColor: "rgba(111,78,55,.1)",
+        borderColor: "rgba(111,78,55,.9)"
+        });
+
+        DashboardUI.doughnutChart("statusChart", {
+        labels: @Html.Raw(JsonSerializer.Serialize(Model.ReservationStatusChart.Labels)),
+        values: @Html.Raw(JsonSerializer.Serialize(Model.ReservationStatusChart.Values))
+        });
+        })();
+    </script>
+}
+
+@functions {
+    private static string ToneClass(string color) => color switch
+    {
+        "success" => "hm-green",
+        "primary" => "hm-red",
+        "warning" => "hm-brown",
+        "danger" => "hm-danger",
+        "info" => "hm-gold",
+        _ => "hm-gold"
+    };
+
+    private static string StatusTextClass(string status)
+    {
+        status = status?.ToLower() ?? "";
+        if (status.Contains("confirmed") || status.Contains("checked")) return "hm-status-text hm-status-success";
+        if (status.Contains("pending")) return "hm-status-text hm-status-warning";
+        if (status.Contains("cancel")) return "hm-status-text hm-status-danger";
+        if (status.Contains("reserved")) return "hm-status-text hm-status-primary";
+        return "hm-status-text hm-status-muted";
+    }
+}

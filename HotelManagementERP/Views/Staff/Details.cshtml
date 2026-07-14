@@ -1,0 +1,195 @@
+﻿@model HotelManagementERP.ViewModel.Staff.StaffDetailsViewModel
+
+@{
+    ViewData["Title"] = "Staff Details";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Staff Details</h2>
+            <p class="text-muted mb-0">View employee information and account details.</p>
+        </div>
+
+        <div>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+                <i class="bi bi-pencil-square"></i>
+                Edit
+            </a>
+
+            <a asp-action="ResetPassword" asp-route-id="@Model.Id" class="btn btn-dark">
+                <i class="bi bi-key"></i>
+                Reset Password
+            </a>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i>
+                Back
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+
+        <div class="col-lg-6">
+
+            <div class="card shadow-sm border-0 mb-4">
+
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Employee Information</h5>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="row mb-3">
+                        <div class="col-5 fw-semibold">Employee No.</div>
+                        <div class="col-7">@Model.EmployeeNo</div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-5 fw-semibold">Full Name</div>
+                        <div class="col-7">@Model.FullName</div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-5 fw-semibold">Role</div>
+                        <div class="col-7">@Model.Role</div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-5 fw-semibold">Phone</div>
+                        <div class="col-7">@Model.ContactNumber</div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-5 fw-semibold">Email</div>
+                        <div class="col-7">@Model.Email</div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-5 fw-semibold">Address</div>
+                        <div class="col-7">
+                            @(string.IsNullOrWhiteSpace(Model.Address) ? "-" : Model.Address)
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-5 fw-semibold">Hire Date</div>
+                        <div class="col-7">
+                            @(Model.HireDate?.ToString("MMM dd, yyyy") ?? "-")
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-6">
+
+            <div class="card shadow-sm border-0 mb-4">
+
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Account Status</h5>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="row mb-3">
+                        <div class="col-5 fw-semibold">Account Status</div>
+                        <div class="col-7">
+
+                            @if (Model.IsActive)
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactive</span>
+                            }
+
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-5 fw-semibold">Duty Status</div>
+                        <div class="col-7">
+
+                            @if (Model.IsOnDuty)
+                            {
+                                <span class="badge bg-success">On Duty</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">Off Duty</span>
+                            }
+
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-5 fw-semibold">Last Login</div>
+                        <div class="col-7">
+                            @(Model.LastLogin?.ToString("MMM dd, yyyy hh:mm tt") ?? "-")
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-5 fw-semibold">Last Logout</div>
+                        <div class="col-7">
+                            @(Model.LastLogout?.ToString("MMM dd, yyyy hh:mm tt") ?? "-")
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Audit Information</h5>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="row mb-3">
+                        <div class="col-5 fw-semibold">Created Date</div>
+                        <div class="col-7">
+                            @Model.CreatedDate.ToString("MMM dd, yyyy hh:mm tt")
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-5 fw-semibold">Created By</div>
+                        <div class="col-7">
+                            @(string.IsNullOrWhiteSpace(Model.CreatedBy) ? "-" : Model.CreatedBy)
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-5 fw-semibold">Updated Date</div>
+                        <div class="col-7">
+                            @(Model.UpdatedDate?.ToString("MMM dd, yyyy hh:mm tt") ?? "-")
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-5 fw-semibold">Updated By</div>
+                        <div class="col-7">
+                            @(string.IsNullOrWhiteSpace(Model.UpdatedBy) ? "-" : Model.UpdatedBy)
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

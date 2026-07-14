@@ -1,0 +1,250 @@
+﻿@model HotelManagementERP.ViewModel.LandingPage.GuestReservationViewModel
+
+@{
+    ViewData["Title"] = "Book Your Stay";
+    Layout = "~/Views/Shared/_GuestLayout.cshtml";
+}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-white">
+
+                    <h2 class="mb-1">
+
+                        Book Your Stay
+
+                    </h2>
+
+                    <small class="text-muted">
+
+                        Complete the form below to find the best room for your stay.
+
+                    </small>
+
+                </div>
+
+                <div class="card-body">
+
+                    <form asp-action="RecommendedRooms"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <h5 class="mb-3">
+
+                            Stay Information
+
+                        </h5>
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label asp-for="CheckInDate"></label>
+
+                                <input asp-for="CheckInDate"
+                                       type="date"
+                                       class="form-control" />
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label asp-for="CheckOutDate"></label>
+
+                                <input asp-for="CheckOutDate"
+                                       type="date"
+                                       class="form-control" />
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label asp-for="Adults"></label>
+
+                                <input asp-for="Adults"
+                                       class="form-control" />
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label asp-for="Children"></label>
+
+                                <input asp-for="Children"
+                                       class="form-control" />
+
+                            </div>
+
+                        </div>
+
+                        <hr />
+
+                        <h5 class="mb-3">
+
+                            Room Preferences
+
+                        </h5>
+
+                        <div class="row">
+
+                            <div class="col-md-4 mb-3">
+
+                                <label asp-for="SmokingPreference"></label>
+
+                                <select asp-for="SmokingPreference"
+                                        class="form-select">
+
+                                    <option value="false">Non-Smoking</option>
+
+                                    <option value="true">Smoking</option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+
+                                <label asp-for="PreferredBedType"></label>
+
+                                <select asp-for="PreferredBedType"
+                                        class="form-select">
+
+                                    <option value="">Any</option>
+
+                                    <option>Single Bed</option>
+
+                                    <option>Double Bed</option>
+
+                                    <option>Queen Bed</option>
+
+                                    <option>King Bed</option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+
+                                <label asp-for="PreferredViewType"></label>
+
+                                <select asp-for="PreferredViewType"
+                                        class="form-select">
+
+                                    <option value="">Any</option>
+
+                                    <option>City View</option>
+
+                                    <option>Garden View</option>
+
+                                    <option>Pool View</option>
+
+                                    <option>Sea View</option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                        <hr />
+
+                        <h5 class="mb-3">
+
+                            Guest Information
+
+                        </h5>
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label asp-for="FirstName"></label>
+
+                                <input asp-for="FirstName"
+                                       class="form-control" />
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label asp-for="LastName"></label>
+
+                                <input asp-for="LastName"
+                                       class="form-control" />
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label asp-for="Email"></label>
+
+                                <input asp-for="Email"
+                                       class="form-control" />
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label asp-for="ContactNumber"></label>
+
+                                <input asp-for="ContactNumber"
+                                       class="form-control" />
+
+                            </div>
+
+                            <div class="col-12 mb-3">
+
+                                <label asp-for="Address"></label>
+
+                                <textarea asp-for="Address"
+                                          rows="2"
+                                          class="form-control"></textarea>
+
+                            </div>
+
+                        </div>
+
+                        <hr />
+
+                        <h5 class="mb-3">
+
+                            Additional Request
+
+                        </h5>
+
+                        <div class="mb-4">
+
+                            <textarea asp-for="SpecialRequest"
+                                      rows="4"
+                                      class="form-control"></textarea>
+
+                        </div>
+
+                        <div class="text-end">
+
+                            <button class="btn btn-book px-5">
+
+                                Continue
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

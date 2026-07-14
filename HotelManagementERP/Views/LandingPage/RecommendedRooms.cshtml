@@ -1,0 +1,163 @@
+﻿@model List<HotelManagementERP.ViewModel.LandingPage.RecommendedRoomViewModel>
+
+@{
+    ViewData["Title"] = "Recommended Rooms";
+    Layout = "~/Views/Shared/_GuestLayout.cshtml";
+
+    var reservation = ViewBag.Reservation as HotelManagementERP.ViewModel.LandingPage.GuestReservationViewModel;
+}
+
+<div class="container py-5">
+
+    <div class="text-center mb-5">
+
+        <h2 class="fw-bold">
+
+            Recommended Rooms
+
+        </h2>
+
+        <p class="text-muted">
+
+            Based on your preferences, we found these available rooms.
+
+        </p>
+
+    </div>
+
+    @foreach (var room in Model)
+    {
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="row g-0">
+
+                <div class="col-lg-4">
+
+                    <img src="@room.ImagePath"
+                         class="img-fluid rounded-start"
+                         style="height:100%;object-fit:cover;" />
+
+                </div>
+
+                <div class="col-lg-5">
+
+                    <div class="card-body">
+
+                        <h3>
+
+                            @room.RoomType
+
+                        </h3>
+
+                        <p class="text-muted">
+
+                            Room @room.RoomNumber
+
+                        </p>
+
+                        <span class="badge bg-success mb-3">
+
+                            @room.RecommendationScore% Match
+
+                        </span>
+
+                        <p>
+
+                            <strong>Bed</strong> :
+                            @room.BedType
+
+                        </p>
+
+                        <p>
+
+                            <strong>View</strong> :
+                            @room.ViewType
+
+                        </p>
+
+                        <p>
+
+                            <strong>Adults</strong> :
+                            @room.MaxAdults
+
+                        </p>
+
+                        <p>
+
+                            <strong>Children</strong> :
+                            @room.MaxChildren
+
+                        </p>
+
+                        <p>
+
+                            <strong>Smoking</strong> :
+                            @(room.IsSmoking ? "Smoking" : "Non-Smoking")
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="col-lg-3">
+
+                    <div class="card-body h-100 d-flex flex-column justify-content-center">
+
+                        <h5 class="text-success">
+
+                            Required Downpayment
+
+                        </h5>
+
+                        <h2>
+
+                            ₱@room.DownPayment.ToString("N2")
+
+                        </h2>
+
+                        <form asp-action="ReservationSummary"
+                              method="post">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden" name="RoomId" value="@room.Id" />
+
+                            <input type="hidden" name="FirstName" value="@reservation!.FirstName" />
+
+                            <input type="hidden" name="LastName" value="@reservation.LastName" />
+
+                            <input type="hidden" name="Email" value="@reservation.Email" />
+
+                            <input type="hidden" name="ContactNumber" value="@reservation.ContactNumber" />
+
+                            <input type="hidden" name="Address" value="@reservation.Address" />
+
+                            <input type="hidden" name="CheckInDate" value="@reservation.CheckInDate" />
+
+                            <input type="hidden" name="CheckOutDate" value="@reservation.CheckOutDate" />
+
+                            <input type="hidden" name="Adults" value="@reservation.Adults" />
+
+                            <input type="hidden" name="Children" value="@reservation.Children" />
+
+                            <input type="hidden" name="SpecialRequest" value="@reservation.SpecialRequest" />
+
+                            <button class="btn btn-book w-100 mt-3">
+
+                                Select Room
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+</div>

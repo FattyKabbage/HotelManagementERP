@@ -1,0 +1,81 @@
+﻿
+body.dark-theme {
+    --background: #181716;
+    --surface: #252322;
+    --sidebar: #111111;
+    --sidebar-hover: #232323;
+    --primary: #C9A56B;
+    --primary-light: #4E4038;
+    --green: #6E8B74;
+    --red: #B36A5E;
+    --gold: #C39A5A;
+    --brown: #6D523B;
+    --text: #F4F4F4;
+    --text-light: #CFCFCF;
+    --border: #3B3B3B;
+    background: var(--background);
+    color: var(--text);
+}
+
+body.dark-theme .topbar {
+    background: var(--surface);
+    border-color: var(--border);
+}
+
+body.dark-theme .dashboard-card,
+body.dark-theme .welcome-card {
+    background: var(--surface);
+    color: var(--text);
+}
+
+body.dark-theme .table {
+    color: var(--text);
+}
+
+body.dark-theme .search-box input {
+    background: #2E2E2E;
+    border-color: var(--border);
+    color: white;
+}
+
+body.dark-theme .profile-menu {
+    background: #2A2A2A;
+}
+
+    body.dark-theme .profile-menu a {
+        color: white;
+    }
+
+        body.dark-theme .profile-menu a:hover {
+            background: #383838;
+        }
+
+body.dark-theme .calendar-btn {
+    background: #3A322C;
+    color: white;
+}
+
+body.dark-theme .sidebar-toggle,
+body.dark-theme .notification-btn,
+body.dark-theme .dark-btn {
+    background: #303030;
+    color: white;
+}
+
+    body.dark-theme .sidebar-toggle:hover,
+    body.dark-theme .notification-btn:hover,
+    body.dark-theme .dark-btn:hover {
+        background: var(--primary);
+    }
+
+body.dark-theme .page-container {
+    background: var(--background);
+}
+
+body.dark-theme .welcome-card p,
+body.dark-theme .dashboard-card-title,
+body.dark-theme .profile-role {
+    color: #C8C8C8;
+}
+
+

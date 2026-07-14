@@ -1,0 +1,129 @@
+﻿@model HotelManagementERP.ViewModel.UserManagement.CreateUserViewModel
+
+@{
+    ViewData["Title"] = "Create User";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="usm-page">
+    <div class="usm-toolbar">
+        <div>
+            <h2>Create User</h2>
+            <p>Register a new employee account and assign system access role.</p>
+        </div>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back
+        </a>
+    </div>
+
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="usm-form-grid">
+            <div class="usm-form-card">
+                <h5><i class="bi bi-person-lines-fill me-1"></i>Personal Information</h5>
+
+                <div class="usm-form-field">
+                    <label asp-for="EmployeeNo" class="form-label"></label>
+                    <input asp-for="EmployeeNo" class="form-control" readonly />
+                    <span asp-validation-for="EmployeeNo" class="text-danger small"></span>
+                </div>
+
+                <div class="usm-form-field">
+                    <label asp-for="FirstName" class="form-label"></label>
+                    <input asp-for="FirstName" class="form-control" />
+                    <span asp-validation-for="FirstName" class="text-danger small"></span>
+                </div>
+
+                <div class="usm-form-field">
+                    <label asp-for="LastName" class="form-label"></label>
+                    <input asp-for="LastName" class="form-control" />
+                    <span asp-validation-for="LastName" class="text-danger small"></span>
+                </div>
+
+                <div class="usm-form-field">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email"
+                           type="email"
+                           class="form-control"
+                           placeholder="employee@email.com" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="usm-form-field">
+                    <label asp-for="PhoneNumber" class="form-label"></label>
+                    <input asp-for="PhoneNumber"
+                           class="form-control"
+                           type="text"
+                           inputmode="numeric"
+                           maxlength="11"
+                           placeholder="09XXXXXXXXX"
+                           oninput="this.value = this.value.replace(/[^0-9]/g, '');" />
+                    <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                </div>
+
+                <div class="usm-form-field">
+                    <label asp-for="Address" class="form-label"></label>
+                    <textarea asp-for="Address" rows="3" class="form-control"></textarea>
+                </div>
+            </div>
+
+            <div class="usm-form-card">
+                <h5><i class="bi bi-shield-lock me-1"></i>Account Information</h5>
+
+                <div class="usm-form-field">
+                    <label asp-for="HireDate" class="form-label"></label>
+                    <input asp-for="HireDate" type="date" class="form-control" readonly />
+                </div>
+
+                <div class="usm-form-field">
+                    <label asp-for="Role" class="form-label"></label>
+                    <select asp-for="Role" asp-items="Model.Roles" class="form-select">
+                        <option value="">-- Select Role --</option>
+                    </select>
+                    <span asp-validation-for="Role" class="text-danger small"></span>
+                </div>
+
+                <div class="usm-form-field">
+                    <label asp-for="Password" class="form-label"></label>
+
+                    <div class="input-group">
+                        <input asp-for="Password"
+                               type="text"
+                               class="form-control"
+                               readonly />
+
+                        <button type="button"
+                                id="copyPassword"
+                                class="btn btn-outline-primary">
+                            <i class="bi bi-clipboard"></i>
+                        </button>
+                    </div>
+
+                    <small>Default temporary password: <strong>Hotel@123</strong></small>
+                </div>
+            </div>
+        </div>
+
+        <div class="usm-card">
+            <div class="usm-form-actions">
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle me-1"></i>Save User
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.getElementById("copyPassword").onclick = () => {
+            navigator.clipboard.writeText(document.getElementById("Password").value);
+        };
+    </script>
+}

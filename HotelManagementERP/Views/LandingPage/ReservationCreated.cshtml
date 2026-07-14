@@ -1,0 +1,236 @@
+﻿@model HotelManagementERP.Models.Reservation.Reservation
+
+@{
+    ViewData["Title"] = "Reservation Created";
+    Layout = "~/Views/Shared/_GuestLayout.cshtml";
+}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-9">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-5">
+
+                    <div class="text-center">
+
+                        <i class="bi bi-check-circle-fill text-success display-1"></i>
+
+                        <h2 class="fw-bold mt-3">
+
+                            Reservation Created Successfully
+
+                        </h2>
+
+                        <p class="text-muted">
+
+                            Your reservation has been recorded. Complete the required downpayment to confirm your booking.
+
+                        </p>
+
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-4">
+
+                            <h6 class="text-muted mb-1">
+
+                                Reservation Number
+
+                            </h6>
+
+                            <h5>
+
+                                @Model.ReservationNumber
+
+                            </h5>
+
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+
+                            <h6 class="text-muted mb-1">
+
+                                Reservation Status
+
+                            </h6>
+
+                            <span class="badge bg-warning text-dark fs-6">
+
+                                @(Model.PaymentStatus == "Paid"
+                                ? Model.Status
+                                : "Pending Payment")
+
+                            </span>
+
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+
+                            <h6 class="text-muted mb-1">
+
+                                Guest
+
+                            </h6>
+
+                            <h6>
+
+                                @Model.Guest!.FirstName @Model.Guest.LastName
+
+                            </h6>
+
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+
+                            <h6 class="text-muted mb-1">
+
+                                Room
+
+                            </h6>
+
+                            <h6>
+
+                                @Model.Room!.RoomType!.Name
+                                (Room @Model.Room.RoomNumber)
+
+                            </h6>
+
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+
+                            <h6 class="text-muted mb-1">
+
+                                Check-In
+
+                            </h6>
+
+                            <h6>
+
+                                @Model.CheckInDate.ToString("MMMM dd, yyyy")
+
+                            </h6>
+
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+
+                            <h6 class="text-muted mb-1">
+
+                                Check-Out
+
+                            </h6>
+
+                            <h6>
+
+                                @Model.CheckOutDate.ToString("MMMM dd, yyyy")
+
+                            </h6>
+
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+
+                            <h6 class="text-muted mb-1">
+
+                                Total Amount
+
+                            </h6>
+
+                            <h5>
+
+                                ₱@Model.TotalAmount.ToString("N2")
+
+                            </h5>
+
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+
+                            <h6 class="text-muted mb-1">
+
+                                Required Downpayment
+
+                            </h6>
+
+                            <h5 class="text-success">
+
+                                ₱@Model.DownPayment.ToString("N2")
+
+                            </h5>
+
+                        </div>
+
+                    </div>
+
+                    <div class="alert alert-warning mt-2">
+
+                        <h5 class="mb-3">
+
+                            Payment Reminder
+
+                        </h5>
+
+                        <p class="mb-2">
+
+                            Your reservation is currently <strong>Pending Payment</strong>.
+
+                        </p>
+
+                        <p class="mb-2">
+
+                            Please complete the required downpayment before
+
+                            <strong>
+
+                                @Model.PaymentDueDate.ToString("MMMM dd, yyyy hh:mm tt")
+
+                            </strong>
+
+                        </p>
+
+                        <p class="mb-0">
+
+                            Once payment is verified, your reservation will automatically be confirmed.
+
+                        </p>
+
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+
+                        <a asp-controller="LandingPage"
+                           asp-action="Index"
+                           class="btn btn-outline-secondary">
+
+                            Back to Home
+
+                        </a>
+
+                        <a asp-controller="Payment"
+                           asp-action="Checkout"
+                           asp-route-reservationId="@Model.Id"
+                           class="btn btn-book btn-lg">
+
+                            Proceed to Secure Payment →
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

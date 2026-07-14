@@ -1,0 +1,291 @@
+﻿@model HotelManagementERP.ViewModel.Reservation.ReservationDashboardViewModel
+
+@{
+    ViewData["Title"] = "Reservations";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var selectedStatus = ViewBag.Status as string ?? "All";
+}
+
+<div class="rsv-page">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-4">
+            <i class="bi bi-check-circle me-1"></i>@TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show mb-4">
+            <i class="bi bi-exclamation-circle me-1"></i>@TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="rsv-toolbar">
+        <div>
+            <h2>Reservation Management</h2>
+            <p>Manage reservations before guest check-in.</p>
+        </div>
+
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Add Reservation
+        </a>
+    </div>
+
+    <div class="rsv-kpi-row">
+        <div class="rsv-kpi-card">
+            <div class="rsv-kpi-left">
+                <div class="rsv-kpi-icon hm-gold">
+                    <i class="bi bi-calendar2-check"></i>
+                </div>
+                <div>
+                    <span class="rsv-kpi-title">Total Reservations</span>
+                    <small class="rsv-kpi-sub">All reservation records</small>
+                </div>
+            </div>
+            <div class="rsv-kpi-value">@Model.TotalReservations</div>
+        </div>
+
+        <div class="rsv-kpi-card">
+            <div class="rsv-kpi-left">
+                <div class="rsv-kpi-icon hm-brown">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+                <div>
+                    <span class="rsv-kpi-title">Pending</span>
+                    <small class="rsv-kpi-sub">Awaiting action</small>
+                </div>
+            </div>
+            <div class="rsv-kpi-value">@Model.PendingReservations</div>
+        </div>
+
+        <div class="rsv-kpi-card">
+            <div class="rsv-kpi-left">
+                <div class="rsv-kpi-icon hm-green">
+                    <i class="bi bi-check2-circle"></i>
+                </div>
+                <div>
+                    <span class="rsv-kpi-title">Confirmed</span>
+                    <small class="rsv-kpi-sub">Ready for check-in</small>
+                </div>
+            </div>
+            <div class="rsv-kpi-value">@Model.ConfirmedReservations</div>
+        </div>
+
+        <div class="rsv-kpi-card">
+            <div class="rsv-kpi-left">
+                <div class="rsv-kpi-icon hm-red">
+                    <i class="bi bi-x-circle"></i>
+                </div>
+                <div>
+                    <span class="rsv-kpi-title">Cancelled</span>
+                    <small class="rsv-kpi-sub">Voided reservations</small>
+                </div>
+            </div>
+            <div class="rsv-kpi-value">@Model.CancelledReservations</div>
+        </div>
+    </div>
+
+    <div class="rsv-card">
+        <form method="get">
+            <div class="rsv-filter-grid">
+                <div>
+                    <label class="form-label">Search</label>
+                    <input name="searchTerm"
+                           value="@ViewBag.SearchTerm"
+                           class="form-control"
+                           placeholder="Reservation no., guest, or room no." />
+                </div>
+
+                <div>
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-select">
+                        <option value="All" selected="@(selectedStatus == "All")">All</option>
+                        <option value="Pending" selected="@(selectedStatus == "Pending")">Pending</option>
+                        <option value="Confirmed" selected="@(selectedStatus == "Confirmed")">Confirmed</option>
+                        <option value="Cancelled" selected="@(selectedStatus == "Cancelled")">Cancelled</option>
+                    </select>
+                </div>
+
+                <div class="d-flex gap-2 justify-content-end">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search me-1"></i>Search
+                    </button>
+
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-clockwise me-1"></i>Reset
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="rsv-card hm-card">
+        <div class="rsv-card-header">
+            <div>
+                <h5>Reservation List</h5>
+                <small>@Model.Reservations.Count reservation(s) found</small>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table rsv-table js-paged-table" data-page-size="3">
+                <thead>
+                    <tr>
+                        <th>Reservation</th>
+                        <th>Guest</th>
+                        <th>Room</th>
+                        <th>Stay</th>
+                        <th>Downpayment</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                        <th>Source</th>
+                        <th width="230">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var item in Model.Reservations)
+                    {
+                        <tr data-row>
+                            <td>
+                                <div class="fw-semibold">@item.ReservationNumber</div>
+                                <small class="text-muted">@item.CreatedDate.ToString("MMM dd, yyyy")</small>
+                            </td>
+
+                            <td>@item.GuestName</td>
+
+                            <td>Room @item.RoomNumber</td>
+
+                            <td>
+                                @item.CheckInDate.ToString("MMM dd")
+                                <small class="text-muted"> - </small>
+                                @item.CheckOutDate.ToString("MMM dd")
+                            </td>
+
+                            <td>₱@item.DownPayment.ToString("N2")</td>
+
+                            <td>
+                                <span class="@StatusTextClass(item.PaymentStatus)">
+                                    @item.PaymentStatus
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="@StatusTextClass(item.Status)">
+                                    @item.Status
+                                </span>
+                            </td>
+
+                            <td>@item.ReservationSource</td>
+
+                            <td>
+                                <div class="rsv-actions">
+                                    <a asp-action="Details"
+                                       asp-route-id="@item.Id"
+                                       class="btn btn-outline-info btn-sm rsv-btn-icon"
+                                       title="Details">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+
+                                    @if (item.Status == "Pending")
+                                    {
+                                        <a asp-action="Edit"
+                                           asp-route-id="@item.Id"
+                                           class="btn btn-outline-primary btn-sm rsv-btn-icon"
+                                           title="Edit">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+
+                                        @if (item.PaymentStatus == "Paid")
+                                        {
+                                            <form asp-action="Confirm"
+                                                  asp-route-id="@item.Id"
+                                                  method="post"
+                                                  class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <button class="btn btn-success btn-sm">
+                                                    Confirm
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn btn-secondary btn-sm" disabled>
+                                                Awaiting Payment
+                                            </button>
+                                        }
+
+                                        <form asp-action="Cancel"
+                                              asp-route-id="@item.Id"
+                                              method="post"
+                                              class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button class="btn btn-danger btn-sm">
+                                                Cancel
+                                            </button>
+                                        </form>
+                                    }
+
+                                    @if (item.Status == "Confirmed")
+                                    {
+                                        @if (item.PaymentStatus == "Paid")
+                                        {
+                                            <a asp-action="AssignRoom"
+                                               asp-route-id="@item.Id"
+                                               class="btn btn-warning btn-sm">
+                                                <i class="bi bi-door-open me-1"></i>Start Check-In
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn btn-secondary btn-sm" disabled>
+                                                Awaiting Payment
+                                            </button>
+                                        }
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+
+                    @if (!Model.Reservations.Any())
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center py-5">
+                                <i class="bi bi-calendar2-x display-5 text-muted"></i>
+                                <br />
+                                <span class="text-muted">No reservations found.</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="dashboard-pager" data-dashboard-pager></div>
+    </div>
+</div>
+
+@functions {
+    private static string StatusTextClass(string status)
+    {
+        status = status?.ToLower() ?? "";
+
+        if (status.Contains("paid") || status.Contains("confirmed") || status.Contains("checked"))
+            return "rsv-status rsv-success";
+
+        if (status.Contains("pending") || status.Contains("awaiting"))
+            return "rsv-status rsv-warning";
+
+        if (status.Contains("cancel") || status.Contains("unpaid") || status.Contains("failed"))
+            return "rsv-status rsv-danger";
+
+        if (status.Contains("reserved"))
+            return "rsv-status rsv-primary";
+
+        return "rsv-status rsv-muted";
+    }
+}

@@ -1,0 +1,480 @@
+﻿.rsv-page {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding-bottom: 28px
+}
+
+.rsv-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px
+}
+
+    .rsv-toolbar h2 {
+        margin: 0 0 4px;
+        color: var(--text);
+        font-size: 24px;
+        font-weight: 800
+    }
+
+    .rsv-toolbar p {
+        margin: 0;
+        color: var(--text-light);
+        font-size: 13px
+    }
+
+.rsv-kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 14px;
+    margin-bottom: 18px
+}
+
+.rsv-kpi-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    background: #fff;
+    border-radius: 16px;
+    padding: 16px 18px;
+    min-height: 86px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border)
+}
+
+.rsv-kpi-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0
+}
+
+.rsv-kpi-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 17px;
+    flex: 0 0 38px
+}
+
+.rsv-kpi-title {
+    display: block;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis
+}
+
+.rsv-kpi-sub {
+    display: block;
+    color: var(--text-light);
+    font-size: 11px;
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 155px
+}
+
+.rsv-kpi-value {
+    text-align: right;
+    margin-left: auto;
+    color: var(--text);
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: -.04em;
+    line-height: 1;
+    white-space: nowrap;
+    min-width: 76px
+}
+
+.rsv-card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 18px
+}
+
+.rsv-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 14px
+}
+
+    .rsv-card-header h5 {
+        margin: 0;
+        color: var(--text);
+        font-size: 17px;
+        font-weight: 800
+    }
+
+    .rsv-card-header small {
+        color: var(--text-light);
+        font-size: 12px
+    }
+
+.rsv-filter-grid {
+    display: grid;
+    grid-template-columns: minmax(260px,1fr) 220px auto;
+    gap: 12px;
+    align-items: end
+}
+
+    .rsv-filter-grid label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--text-light)
+    }
+
+.rsv-table {
+    margin: 0
+}
+
+    .rsv-table thead th {
+        border: 0;
+        border-bottom: 1px solid var(--border);
+        background: #f8fafc;
+        color: var(--text-light);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        font-weight: 800;
+        padding: 11px 10px
+    }
+
+    .rsv-table tbody td {
+        border: 0;
+        border-bottom: 1px solid rgba(15,23,42,.06);
+        padding: 13px 10px;
+        vertical-align: middle;
+        color: var(--text);
+        font-size: 13px
+    }
+
+    .rsv-table tbody tr:last-child td {
+        border-bottom: 0
+    }
+
+.rsv-status {
+    font-weight: 800;
+    font-size: 13px;
+    background: transparent !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    white-space: nowrap
+}
+
+.rsv-success {
+    color: var(--success,#6F8F72)
+}
+
+.rsv-warning {
+    color: #B7791F
+}
+
+.rsv-danger {
+    color: var(--danger,#C97B63)
+}
+
+.rsv-primary {
+    color: var(--blue,#4E73DF)
+}
+
+.rsv-muted {
+    color: var(--text-light)
+}
+
+.rsv-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px
+}
+
+.rsv-btn-icon {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px
+}
+
+.rsv-info-grid {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 14px
+}
+
+.rsv-info-item {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px
+}
+
+    .rsv-info-item small {
+        display: block;
+        color: var(--text-light);
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        margin-bottom: 5px
+    }
+
+    .rsv-info-item strong {
+        display: block;
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 800
+    }
+
+.rsv-section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 900
+}
+
+.rsv-desired-room {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px
+}
+
+    .rsv-desired-room h5 {
+        margin: 0;
+        color: var(--text);
+        font-size: 17px;
+        font-weight: 900
+    }
+
+    .rsv-desired-room p {
+        margin: 3px 0 0;
+        color: var(--text-light);
+        font-size: 13px
+    }
+
+.rsv-empty {
+    padding: 22px;
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+    color: var(--text-light);
+    font-size: 13px;
+    text-align: center;
+    background: #f8fafc
+}
+
+.rsv-room-grid {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 14px;
+    margin-bottom: 20px
+}
+
+.rsv-room-card {
+    display: block;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    min-height: 145px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: .18s ease
+}
+
+    .rsv-room-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-hover,0 12px 28px rgba(0,0,0,.10))
+    }
+
+    .rsv-room-card input {
+        transform: scale(1.15);
+        accent-color: var(--primary)
+    }
+
+.rsv-room-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px
+}
+
+.rsv-room-title {
+    margin: 0;
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 900
+}
+
+.rsv-room-type {
+    color: var(--text-light);
+    font-size: 13px;
+    margin-top: 2px
+}
+
+.rsv-room-price {
+    font-size: 17px;
+    font-weight: 900;
+    color: var(--text)
+}
+
+.rsv-label-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px
+}
+
+.rsv-label {
+    font-size: 12px;
+    font-weight: 800;
+    background: transparent !important;
+    padding: 0 !important
+}
+
+.rsv-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 16px
+}
+
+.rsv-form-full {
+    grid-column: 1/-1
+}
+
+.rsv-form-field label, .rsv-form-field .form-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-light);
+    margin-bottom: 6px
+}
+
+.rsv-form-field .form-control, .rsv-form-field .form-select {
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    font-size: 14px;
+    padding: 10px 12px
+}
+
+    .rsv-form-field .form-control:focus, .rsv-form-field .form-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 .2rem rgba(201,165,107,.16)
+    }
+
+.rsv-readonly-grid {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 14px;
+    margin-top: 18px
+}
+
+.rsv-readonly-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px
+}
+
+    .rsv-readonly-box small {
+        display: block;
+        color: var(--text-light);
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        margin-bottom: 5px
+    }
+
+    .rsv-readonly-box strong {
+        display: block;
+        color: var(--text);
+        font-size: 15px;
+        font-weight: 900
+    }
+
+.rsv-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px
+}
+
+@media(max-width:1199px) {
+    .rsv-kpi-row {
+        grid-template-columns: repeat(2,minmax(0,1fr))
+    }
+
+    .rsv-room-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr))
+    }
+
+    .rsv-filter-grid {
+        grid-template-columns: 1fr 220px
+    }
+
+    .rsv-info-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr))
+    }
+}
+
+@media(max-width:991px) {
+    .rsv-form-grid, .rsv-readonly-grid {
+        grid-template-columns: 1fr
+    }
+}
+
+@media(max-width:767px) {
+    .rsv-toolbar {
+        flex-direction: column;
+        align-items: flex-start
+    }
+
+        .rsv-toolbar .btn {
+            width: 100%
+        }
+
+    .rsv-kpi-row, .rsv-room-grid, .rsv-filter-grid, .rsv-info-grid {
+        grid-template-columns: 1fr
+    }
+
+    .rsv-kpi-value {
+        font-size: 24px
+    }
+
+    .rsv-card {
+        padding: 18px
+    }
+
+    .rsv-desired-room {
+        flex-direction: column
+    }
+
+    .rsv-form-actions {
+        flex-direction: column
+    }
+
+        .rsv-form-actions .btn {
+            width: 100%
+        }
+}

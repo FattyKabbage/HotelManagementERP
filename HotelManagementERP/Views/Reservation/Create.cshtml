@@ -1,0 +1,98 @@
+﻿@model HotelManagementERP.ViewModel.Reservation.CreateReservationViewModel
+@{
+    ViewData["Title"] = "Create Reservation";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="rsv-page">
+    <div class="rsv-toolbar">
+        <div>
+            <h2>Create Reservation</h2>
+            <p>Register a guest reservation and assign the requested stay details.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back
+        </a>
+    </div>
+
+    <div class="rsv-card">
+        <div class="rsv-card-header">
+            <div>
+                <h5>Reservation Form</h5>
+                <small>Complete the required reservation information before saving.</small>
+            </div>
+        </div>
+
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="rsv-form-grid">
+                <div class="rsv-form-field">
+                    <label class="form-label">Guest</label>
+                    <select asp-for="GuestId" class="form-select">
+                        <option value="">Select Guest</option>
+                        @foreach (var guest in ViewBag.Guests)
+                        {
+                            <option value="@guest.Id">@guest.FirstName @guest.LastName</option>
+                        }
+                    </select>
+                    <span asp-validation-for="GuestId" class="text-danger small"></span>
+                </div>
+
+                <div class="rsv-form-field">
+                    <label class="form-label">Room</label>
+                    <select asp-for="RoomId" class="form-select">
+                        <option value="">Select Room</option>
+                        @foreach (var room in ViewBag.Rooms)
+                        {
+                            <option value="@room.Id">Room @room.RoomNumber</option>
+                        }
+                    </select>
+                    <span asp-validation-for="RoomId" class="text-danger small"></span>
+                </div>
+
+                <div class="rsv-form-field">
+                    <label asp-for="CheckInDate" class="form-label"></label>
+                    <input asp-for="CheckInDate" type="date" class="form-control" />
+                    <span asp-validation-for="CheckInDate" class="text-danger small"></span>
+                </div>
+
+                <div class="rsv-form-field">
+                    <label asp-for="CheckOutDate" class="form-label"></label>
+                    <input asp-for="CheckOutDate" type="date" class="form-control" />
+                    <span asp-validation-for="CheckOutDate" class="text-danger small"></span>
+                </div>
+
+                <div class="rsv-form-field">
+                    <label asp-for="Adults" class="form-label"></label>
+                    <input asp-for="Adults" class="form-control" />
+                    <span asp-validation-for="Adults" class="text-danger small"></span>
+                </div>
+
+                <div class="rsv-form-field">
+                    <label asp-for="Children" class="form-label"></label>
+                    <input asp-for="Children" class="form-control" />
+                    <span asp-validation-for="Children" class="text-danger small"></span>
+                </div>
+
+                <div class="rsv-form-field rsv-form-full">
+                    <label asp-for="SpecialRequest" class="form-label"></label>
+                    <textarea asp-for="SpecialRequest" rows="3" class="form-control"></textarea>
+                    <span asp-validation-for="SpecialRequest" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="rsv-form-actions">
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check2-circle me-1"></i>Save Reservation
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

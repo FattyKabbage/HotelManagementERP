@@ -1,0 +1,77 @@
+﻿@model HotelManagementERP.ViewModel.Reservation.SelectRoomViewModel
+
+<label class="card room-card shadow-sm h-100">
+
+    <div class="card-body">
+
+        <input type="radio"
+               name="SelectedRoomId"
+               value="@Model.Id"
+               class="form-check-input mb-3" />
+
+        <h5 class="fw-bold">
+
+            Room @Model.RoomNumber
+
+        </h5>
+
+        <div class="text-muted mb-3">
+
+            @Model.RoomType
+
+        </div>
+
+        <div class="small text-muted">
+
+            ₱@Model.Price.ToString("N2")
+
+        </div>
+
+        @if (Model.IsDesiredRoom)
+        {
+            <span class="badge bg-success">
+
+                Reserved Room
+
+            </span>
+        }
+
+        @if (Model.IsSameRoomType && !Model.IsDesiredRoom)
+        {
+            <span class="badge bg-primary">
+
+                Same Room Type
+
+            </span>
+        }
+
+        @if (Model.IsUpgrade)
+        {
+            <span class="badge bg-warning text-dark">
+
+                Complimentary Upgrade
+
+            </span>
+        }
+
+    </div>
+
+</label>
+
+<style>
+
+    .room-card {
+        cursor: pointer;
+        transition: .2s;
+    }
+
+        .room-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 .5rem 1rem rgba(0,0,0,.15);
+        }
+
+        .room-card input {
+            transform: scale(1.2);
+        }
+
+</style>

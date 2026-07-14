@@ -1,0 +1,123 @@
+﻿@model IEnumerable<HotelManagementERP.ViewModel.LandingPage.RoomCardViewModel>
+
+@{
+    ViewData["Title"] = "Room Types";
+    Layout = "~/Views/Shared/_GuestLayout.cshtml";
+
+    var roomTypes = Model
+        .GroupBy(x => x.RoomType)
+        .Select(g => new
+        {
+            RoomType = g.Key,
+            Sample = g.First(),
+            MaxAdults = g.Max(x => x.MaxAdults),
+            MaxChildren = g.Max(x => x.MaxChildren),
+            Count = g.Count()
+        })
+        .ToList();
+}
+
+<section class="guest-roomtypes-hero">
+    <div class="container">
+        <span class="guest-eyebrow">
+            <i class="bi bi-door-open"></i>
+            Sojourn Hotel Rooms
+        </span>
+
+        <h1>Explore our room types.</h1>
+
+        <p>
+            Browse room experiences designed for comfort, convenience, and different guest needs.
+            When you are ready, proceed to reservation and we will recommend the best available room.
+        </p>
+
+        <a asp-action="Reservation" class="btn guest-btn-primary">
+            Book Your Stay
+            <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+</section>
+
+<section class="guest-section">
+    <div class="container">
+        <div class="guest-roomtype-grid">
+            @foreach (var item in roomTypes)
+            {
+                <div class="guest-roomtype-card">
+                    <div class="guest-roomtype-image">
+                        <img src="@item.Sample.ImagePath"
+                             alt="@item.RoomType" />
+                    </div>
+
+                    <div class="guest-roomtype-body">
+                        <div class="guest-roomtype-head">
+                            <div>
+                                <span>@item.Count available room(s)</span>
+                                <h3>@item.RoomType</h3>
+                            </div>
+
+                            <i class="bi bi-door-open"></i>
+                        </div>
+
+                        <p>
+                            @RoomTypeDescription(item.RoomType)
+                        </p>
+
+                        <div class="guest-roomtype-features">
+                            <div>
+                                <i class="bi bi-people"></i>
+                                <span>Up to @item.MaxAdults adult(s)</span>
+                            </div>
+
+                            <div>
+                                <i class="bi bi-person"></i>
+                                <span>Up to @item.MaxChildren child(ren)</span>
+                            </div>
+
+                            <div>
+                                <i class="bi bi-moon-stars"></i>
+                                <span>@item.Sample.BedType</span>
+                            </div>
+
+                            <div>
+                                <i class="bi bi-eye"></i>
+                                <span>@item.Sample.ViewType</span>
+                            </div>
+
+                            <div>
+                                <i class="bi bi-shield-check"></i>
+                                <span>@(item.Sample.IsSmoking ? "Smoking option available" : "Non-smoking rooms")</span>
+                            </div>
+                        </div>
+
+                        <a asp-action="Reservation" class="btn guest-roomtype-btn">
+                            Book Your Stay
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+@functions {
+    private static string RoomTypeDescription(string roomType)
+    {
+        var type = roomType?.ToLower() ?? "";
+
+        if (type.Contains("deluxe"))
+            return "A comfortable and elegant room ideal for short stays, couples, solo guests, and business travelers.";
+
+        if (type.Contains("family"))
+            return "A spacious room designed for families and groups who need more space and a relaxing stay.";
+
+        if (type.Contains("executive"))
+            return "A refined room for professionals and guests who prefer a quiet, polished, and productive environment.";
+
+        if (type.Contains("suite"))
+            return "A premium room experience with added comfort, privacy, and elevated hotel amenities.";
+
+        return "A thoughtfully prepared room type designed to give guests a comfortable and memorable stay.";
+    }
+}

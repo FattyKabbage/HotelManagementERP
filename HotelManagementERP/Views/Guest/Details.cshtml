@@ -1,0 +1,61 @@
+﻿@model HotelManagementERP.ViewModel.Guest.GuestViewModel
+
+@{
+    ViewData["Title"] = "Guest Details";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="gst-page">
+    <div class="gst-toolbar">
+        <div>
+            <h2>Guest Details</h2>
+            <p>View guest profile, contact information, and registration date.</p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
+                <i class="bi bi-pencil-square me-1"></i>Edit Guest
+            </a>
+
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Back
+            </a>
+        </div>
+    </div>
+
+    <div class="gst-card">
+        <div class="gst-card-header">
+            <div>
+                <h5>Guest Information</h5>
+                <small>Primary guest record used for reservations and billing.</small>
+            </div>
+        </div>
+
+        <div class="gst-info-grid">
+            <div class="gst-info-item">
+                <small>Full Name</small>
+                <strong>@Model.FullName</strong>
+            </div>
+
+            <div class="gst-info-item">
+                <small>Email Address</small>
+                <strong>@Model.Email</strong>
+            </div>
+
+            <div class="gst-info-item">
+                <small>Contact Number</small>
+                <strong>@Model.ContactNumber</strong>
+            </div>
+
+            <div class="gst-info-item">
+                <small>Date Registered</small>
+                <strong>@Model.CreatedDate.ToString("MMMM dd, yyyy")</strong>
+            </div>
+
+            <div class="gst-info-item gst-info-full">
+                <small>Address</small>
+                <strong>@(string.IsNullOrWhiteSpace(Model.Address) ? "No address provided." : Model.Address)</strong>
+            </div>
+        </div>
+    </div>
+</div>

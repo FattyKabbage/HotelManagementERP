@@ -1,0 +1,94 @@
+﻿@model HotelManagementERP.ViewModel.Guest.CreateGuestViewModel
+
+@{
+    ViewData["Title"] = "Add Guest";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="gst-page">
+    <div class="gst-toolbar">
+        <div>
+            <h2>Add New Guest</h2>
+            <p>Create a guest profile for reservations, check-ins, and billing records.</p>
+        </div>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back to Guests
+        </a>
+    </div>
+
+    <div class="gst-card">
+        <div class="gst-card-header">
+            <div>
+                <h5>Guest Information</h5>
+                <small>Complete guest contact and address information.</small>
+            </div>
+        </div>
+
+        <form id="createGuestForm" asp-action="Create" method="post" novalidate>
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="gst-form-grid">
+                <div class="gst-form-field">
+                    <label asp-for="FirstName" class="form-label"></label>
+                    <input asp-for="FirstName" class="form-control" />
+                    <span asp-validation-for="FirstName" class="text-danger small"></span>
+                </div>
+
+                <div class="gst-form-field">
+                    <label asp-for="LastName" class="form-label"></label>
+                    <input asp-for="LastName" class="form-control" />
+                    <span asp-validation-for="LastName" class="text-danger small"></span>
+                </div>
+
+                <div class="gst-form-field">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="gst-form-field">
+                    <label asp-for="ContactNumber" class="form-label"></label>
+                    <input asp-for="ContactNumber" class="form-control" />
+                    <span asp-validation-for="ContactNumber" class="text-danger small"></span>
+                </div>
+
+                <div class="gst-form-field gst-form-full">
+                    <label asp-for="Address" class="form-label"></label>
+                    <textarea asp-for="Address" rows="4" class="form-control"></textarea>
+                    <span asp-validation-for="Address" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="gst-form-actions">
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle me-1"></i>Save Guest
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.getElementById("createGuestForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            Swal.fire({
+                title: "Create Guest?",
+                text: "Are you sure you want to save this guest?",
+                icon: "question",
+                showCancelButton: true,
+                confirmButtonText: "Yes, Save",
+                cancelButtonText: "Cancel"
+            }).then((result) => {
+                if (result.isConfirmed) e.target.submit();
+            });
+        });
+    </script>
+}

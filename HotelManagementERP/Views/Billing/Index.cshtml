@@ -1,0 +1,180 @@
+﻿@model HotelManagementERP.ViewModel.Billing.BillingDashboardViewModel
+
+@{
+    ViewData["Title"] = "Billing";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="bil-page">
+    <div class="bil-toolbar">
+        <div>
+            <h2>Billing Dashboard</h2>
+            <p>Manage guest payments, pending billings, and completed receipts.</p>
+        </div>
+    </div>
+
+    <div class="bil-kpi-row">
+        <div class="bil-kpi-card">
+            <div class="bil-kpi-left">
+                <div class="bil-kpi-icon hm-brown">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+                <div>
+                    <span class="bil-kpi-title">Pending Payments</span>
+                    <small class="bil-kpi-sub">Awaiting guest payment</small>
+                </div>
+            </div>
+            <div class="bil-kpi-value">@Model.PendingPayments</div>
+        </div>
+
+        <div class="bil-kpi-card">
+            <div class="bil-kpi-left">
+                <div class="bil-kpi-icon hm-green">
+                    <i class="bi bi-check2-circle"></i>
+                </div>
+                <div>
+                    <span class="bil-kpi-title">Paid Today</span>
+                    <small class="bil-kpi-sub">Payments received today</small>
+                </div>
+            </div>
+            <div class="bil-kpi-value">@Model.PaidToday</div>
+        </div>
+
+        <div class="bil-kpi-card">
+            <div class="bil-kpi-left">
+                <div class="bil-kpi-icon hm-gold">
+                    <i class="bi bi-cash-stack"></i>
+                </div>
+                <div>
+                    <span class="bil-kpi-title">Sales Today</span>
+                    <small class="bil-kpi-sub">Total paid amount today</small>
+                </div>
+            </div>
+            <div class="bil-kpi-value">₱@Model.TotalSalesToday.ToString("N0")</div>
+        </div>
+
+        <div class="bil-kpi-card">
+            <div class="bil-kpi-left">
+                <div class="bil-kpi-icon hm-red">
+                    <i class="bi bi-receipt"></i>
+                </div>
+                <div>
+                    <span class="bil-kpi-title">Completed</span>
+                    <small class="bil-kpi-sub">Completed transactions</small>
+                </div>
+            </div>
+            <div class="bil-kpi-value">@Model.CompletedTransactions</div>
+        </div>
+    </div>
+
+    <div class="bil-card">
+        <div class="bil-card-header">
+            <div>
+                <h5>Billing Search</h5>
+                <small>Search pending or completed billing records by guest or room.</small>
+            </div>
+        </div>
+
+        <form method="get">
+            <div class="bil-search-grid">
+                <div>
+                    <label class="form-label">Search</label>
+                    <input type="text"
+                           name="searchTerm"
+                           value="@ViewBag.SearchTerm"
+                           class="form-control"
+                           placeholder="Search guest or room..." />
+                </div>
+
+                <div>
+                    <button class="btn btn-primary">
+                        <i class="bi bi-search me-1"></i>Search
+                    </button>
+                </div>
+
+                <div>
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-clockwise me-1"></i>Reset
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="bil-card hm-card">
+        <div class="bil-card-header">
+            <div>
+                <h5>Billing Records</h5>
+                <small>@Model.Billings.Count billing record(s) found.</small>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table bil-table js-paged-table" data-page-size="8">
+                <thead>
+                    <tr>
+                        <th>Guest</th>
+                        <th>Room</th>
+                        <th>Total Amount</th>
+                        <th>Payment Status</th>
+                        <th>Billing Date</th>
+                        <th width="170">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.Billings.Any())
+                    {
+                        foreach (var item in Model.Billings)
+                        {
+                            <tr data-row>
+                                <td class="fw-semibold">@item.GuestName</td>
+                                <td>@item.RoomNumber</td>
+                                <td>₱@item.TotalAmount.ToString("N2")</td>
+                                <td><span class="@PaymentStatusClass(item.PaymentStatus)">@item.PaymentStatus</span></td>
+                                <td>@item.BillingDate.ToString("MMM dd, yyyy hh:mm tt")</td>
+                                <td>
+                                    <div class="bil-actions">
+                                        <a asp-action="Details"
+                                           asp-route-id="@item.CheckoutId"
+                                           class="btn btn-primary btn-sm">
+                                            <i class="bi bi-cash-coin me-1"></i>Process Payment
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">
+                                No pending billings found.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="dashboard-pager" data-dashboard-pager></div>
+    </div>
+</div>
+
+@functions {
+    private static string PaymentStatusClass(string status)
+    {
+        status = status?.ToLower() ?? "";
+
+        if (status.Contains("paid") || status.Contains("completed"))
+            return "bil-status bil-success";
+
+        if (status.Contains("pending") || status.Contains("awaiting"))
+            return "bil-status bil-warning";
+
+        if (status.Contains("failed") || status.Contains("unpaid"))
+            return "bil-status bil-danger";
+
+        return "bil-status bil-muted";
+    }
+}

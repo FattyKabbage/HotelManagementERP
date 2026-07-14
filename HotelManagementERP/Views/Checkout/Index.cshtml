@@ -1,0 +1,208 @@
+﻿@model HotelManagementERP.ViewModel.Checkout.CheckoutDashboardViewModel
+
+@{
+    ViewData["Title"] = "Checkout Dashboard";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var selectedFilter = ViewBag.Filter as string ?? "All";
+}
+
+<div class="cko-page">
+    <div class="cko-toolbar">
+        <div>
+            <h2>Checkout Dashboard</h2>
+            <p>Monitor scheduled checkouts, overdue stays, and housekeeping readiness.</p>
+        </div>
+    </div>
+
+    <div class="cko-kpi-row">
+        <div class="cko-kpi-card">
+            <div class="cko-kpi-left">
+                <div class="cko-kpi-icon hm-gold">
+                    <i class="bi bi-door-open"></i>
+                </div>
+                <div>
+                    <span class="cko-kpi-title">Checked In</span>
+                    <small class="cko-kpi-sub">Guests currently staying</small>
+                </div>
+            </div>
+            <div class="cko-kpi-value">@Model.TotalCheckedIn</div>
+        </div>
+
+        <div class="cko-kpi-card">
+            <div class="cko-kpi-left">
+                <div class="cko-kpi-icon hm-green">
+                    <i class="bi bi-calendar-check"></i>
+                </div>
+                <div>
+                    <span class="cko-kpi-title">Due Today</span>
+                    <small class="cko-kpi-sub">Expected checkout today</small>
+                </div>
+            </div>
+            <div class="cko-kpi-value">@Model.DueToday</div>
+        </div>
+
+        <div class="cko-kpi-card">
+            <div class="cko-kpi-left">
+                <div class="cko-kpi-icon hm-red">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+                <div>
+                    <span class="cko-kpi-title">Overdue</span>
+                    <small class="cko-kpi-sub">Past expected checkout</small>
+                </div>
+            </div>
+            <div class="cko-kpi-value">@Model.Overdue</div>
+        </div>
+
+        <div class="cko-kpi-card">
+            <div class="cko-kpi-left">
+                <div class="cko-kpi-icon hm-brown">
+                    <i class="bi bi-calendar2-week"></i>
+                </div>
+                <div>
+                    <span class="cko-kpi-title">Future Checkout</span>
+                    <small class="cko-kpi-sub">Upcoming departures</small>
+                </div>
+            </div>
+            <div class="cko-kpi-value">@Model.FutureCheckout</div>
+        </div>
+    </div>
+
+    <div class="cko-card">
+        <div class="cko-card-header">
+            <div>
+                <h5>Checkout Filters</h5>
+                <small>Search scheduled checkouts by guest, room, or checkout urgency.</small>
+            </div>
+        </div>
+
+        <form asp-action="Index" method="get">
+            <div class="cko-filter-grid">
+                <div>
+                    <label class="form-label">Search</label>
+                    <input type="text"
+                           name="searchTerm"
+                           value="@ViewBag.SearchTerm"
+                           class="form-control"
+                           placeholder="Search guest or room..." />
+                </div>
+
+                <div>
+                    <label class="form-label">Filter</label>
+                    <select name="filter" class="form-select">
+                        <option value="All" selected="@(selectedFilter == "All")">All</option>
+                        <option value="Today" selected="@(selectedFilter == "Today")">Due Today</option>
+                        <option value="Overdue" selected="@(selectedFilter == "Overdue")">Overdue</option>
+                        <option value="Future" selected="@(selectedFilter == "Future")">Future</option>
+                    </select>
+                </div>
+
+                <div>
+                    <button class="btn btn-primary">
+                        <i class="bi bi-search me-1"></i>Search
+                    </button>
+                </div>
+
+                <div>
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-clockwise me-1"></i>Reset
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="cko-card hm-card">
+        <div class="cko-card-header">
+            <div>
+                <h5><i class="bi bi-door-open me-1"></i>Scheduled Checkouts</h5>
+                <small>@Model.Checkouts.Count scheduled checkout record(s) found.</small>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table cko-table js-paged-table" data-page-size="8">
+                <thead>
+                    <tr>
+                        <th>Guest</th>
+                        <th>Room</th>
+                        <th>Type</th>
+                        <th>Check-In</th>
+                        <th>Expected Checkout</th>
+                        <th>Remaining</th>
+                        <th>Status</th>
+                        <th width="120">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.Checkouts.Any())
+                    {
+                        foreach (var item in Model.Checkouts)
+                        {
+                            <tr data-row>
+                                <td class="fw-semibold">@item.GuestName</td>
+                                <td>@item.RoomNumber</td>
+                                <td><span class="@TypeTextClass(item.CheckoutType)">@item.CheckoutType</span></td>
+                                <td>@item.CheckInDate.ToString("MMM dd, yyyy")</td>
+                                <td>@item.ExpectedCheckOutDate.ToString("MMM dd, yyyy hh:mm tt")</td>
+                                <td><span class="@CheckoutTimeClass(item.IsOverdue, item.IsDueToday)">@item.RemainingTime</span></td>
+                                <td><span class="@CheckoutTimeClass(item.IsOverdue, item.IsDueToday)">@CheckoutStatusText(item.IsOverdue, item.IsDueToday)</span></td>
+                                <td>
+                                    <div class="cko-actions">
+                                        <a asp-action="Details"
+                                           asp-route-id="@item.CheckInId"
+                                           class="btn btn-sm btn-outline-info cko-btn-icon"
+                                           title="Details">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8">
+                                <div class="cko-empty">
+                                    <i class="bi bi-check-circle fs-1 text-success"></i>
+                                    <h5 class="mt-3">No scheduled checkouts.</h5>
+                                    <p class="mb-0">There are currently no guests waiting for checkout.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="dashboard-pager" data-dashboard-pager></div>
+    </div>
+</div>
+
+@functions {
+    private static string CheckoutStatusText(bool isOverdue, bool isDueToday)
+    {
+        if (isOverdue) return "Overdue";
+        if (isDueToday) return "Due Today";
+        return "Upcoming";
+    }
+
+    private static string CheckoutTimeClass(bool isOverdue, bool isDueToday)
+    {
+        if (isOverdue) return "cko-status cko-danger";
+        if (isDueToday) return "cko-status cko-warning";
+        return "cko-status cko-success";
+    }
+
+    private static string TypeTextClass(string type)
+    {
+        type = type?.ToLower() ?? "";
+
+        if (type.Contains("walk")) return "cko-status cko-primary";
+        if (type.Contains("reservation")) return "cko-status cko-success";
+
+        return "cko-status cko-muted";
+    }
+}

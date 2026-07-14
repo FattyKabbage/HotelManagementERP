@@ -1,0 +1,36 @@
+﻿@model string
+
+@{
+    var active = Model ?? "Overview";
+
+    string IsActive(string name)
+    {
+        return active == name ? "active" : "";
+    }
+}
+
+<div class="rpt-tabs">
+    <a asp-action="Index" class="@IsActive("Overview")">
+        <i class="bi bi-grid"></i>Overview
+    </a>
+
+    <a asp-action="Revenue" class="@IsActive("Revenue")">
+        <i class="bi bi-cash-stack"></i>Revenue
+    </a>
+
+    <a asp-action="Billing" class="@IsActive("Billing")">
+        <i class="bi bi-credit-card"></i>Billing
+    </a>
+
+    <a asp-action="Reservation" class="@IsActive("Reservation")">
+        <i class="bi bi-calendar2-check"></i>Reservations
+    </a>
+
+    <a asp-action="CheckIn" class="@IsActive("CheckIn")">
+        <i class="bi bi-box-arrow-in-right"></i>Check-Ins
+    </a>
+
+    <a asp-action="CheckOut" class="@IsActive("CheckOut")">
+        <i class="bi bi-box-arrow-right"></i>Check-Outs
+    </a>
+</div>

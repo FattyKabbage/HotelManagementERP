@@ -1,0 +1,191 @@
+﻿@model HotelManagementERP.ViewModel.HotelSettings.HotelSettingsViewModel
+
+@{
+    ViewData["Title"] = "Hotel Settings";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="hst-page">
+    <div class="hst-toolbar">
+        <div>
+            <h2>Hotel Settings</h2>
+            <p>Configure operational rules used across reservations, checkout, billing, and payments.</p>
+        </div>
+    </div>
+
+    <div class="hst-summary-grid">
+        <div class="hst-summary-item">
+            <small>Check-In Time</small>
+            <strong>@Model.StandardCheckInTime</strong>
+        </div>
+
+        <div class="hst-summary-item">
+            <small>Check-Out Time</small>
+            <strong>@Model.StandardCheckOutTime</strong>
+        </div>
+
+        <div class="hst-summary-item">
+            <small>Grace Period</small>
+            <strong>@Model.GracePeriodMinutes minutes</strong>
+        </div>
+
+        <div class="hst-summary-item">
+            <small>Currency</small>
+            <strong>@Model.Currency</strong>
+        </div>
+    </div>
+
+    <form asp-action="Edit" method="post" id="hotelSettingsForm">
+        @Html.AntiForgeryToken()
+
+        <input asp-for="Id" type="hidden" />
+
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="hst-grid">
+            <div class="hst-card hst-detail-card hst-tone-time">
+                <div class="hst-card-header">
+                    <div>
+                        <h5><i class="bi bi-clock-history"></i>Stay Schedule</h5>
+                        <small>Define standard hotel check-in and check-out time rules.</small>
+                    </div>
+                </div>
+
+                <div class="hst-form-grid">
+                    <div class="hst-form-field">
+                        <label asp-for="StandardCheckInTime" class="form-label">Standard Check-In Time</label>
+                        <input asp-for="StandardCheckInTime" type="time" class="form-control" />
+                        <span asp-validation-for="StandardCheckInTime" class="text-danger small"></span>
+                        <small class="hst-help">Default arrival time for guest stays.</small>
+                    </div>
+
+                    <div class="hst-form-field">
+                        <label asp-for="StandardCheckOutTime" class="form-label">Standard Check-Out Time</label>
+                        <input asp-for="StandardCheckOutTime" type="time" class="form-control" />
+                        <span asp-validation-for="StandardCheckOutTime" class="text-danger small"></span>
+                        <small class="hst-help">Default departure time before late fees apply.</small>
+                    </div>
+
+                    <div class="hst-form-field">
+                        <label asp-for="GracePeriodMinutes" class="form-label">Grace Period Minutes</label>
+                        <input asp-for="GracePeriodMinutes" class="form-control" />
+                        <span asp-validation-for="GracePeriodMinutes" class="text-danger small"></span>
+                        <small class="hst-help">Allowed minutes after checkout time.</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hst-card hst-detail-card hst-tone-fee">
+                <div class="hst-card-header">
+                    <div>
+                        <h5><i class="bi bi-cash-stack"></i>Checkout Fees</h5>
+                        <small>Configure late checkout charges used during billing.</small>
+                    </div>
+                </div>
+
+                <div class="hst-form-grid">
+                    <div class="hst-form-field">
+                        <label asp-for="LateCheckoutFeePerHour" class="form-label">Late Checkout Fee Per Hour</label>
+                        <input asp-for="LateCheckoutFeePerHour" class="form-control" />
+                        <span asp-validation-for="LateCheckoutFeePerHour" class="text-danger small"></span>
+                        <small class="hst-help">Hourly fee applied after grace period.</small>
+                    </div>
+
+                    <div class="hst-form-field">
+                        <label asp-for="Currency" class="form-label">Currency</label>
+                        <input asp-for="Currency" class="form-control" />
+                        <span asp-validation-for="Currency" class="text-danger small"></span>
+                        <small class="hst-help">Currency label shown in billing and receipts.</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hst-card hst-detail-card hst-tone-tax">
+                <div class="hst-card-header">
+                    <div>
+                        <h5><i class="bi bi-percent"></i>Tax and Service Charges</h5>
+                        <small>Set percentage rates used for final guest billing.</small>
+                    </div>
+                </div>
+
+                <div class="hst-form-grid">
+                    <div class="hst-form-field">
+                        <label asp-for="TaxRate" class="form-label">Tax Rate (%)</label>
+                        <input asp-for="TaxRate" class="form-control" />
+                        <span asp-validation-for="TaxRate" class="text-danger small"></span>
+                        <small class="hst-help">Tax rate added to guest subtotal.</small>
+                    </div>
+
+                    <div class="hst-form-field">
+                        <label asp-for="ServiceCharge" class="form-label">Service Charge (%)</label>
+                        <input asp-for="ServiceCharge" class="form-control" />
+                        <span asp-validation-for="ServiceCharge" class="text-danger small"></span>
+                        <small class="hst-help">Service charge applied to final bill.</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hst-card hst-detail-card hst-tone-payment">
+                <div class="hst-card-header">
+                    <div>
+                        <h5><i class="bi bi-credit-card"></i>Reservation Payment</h5>
+                        <small>Configure reservation downpayment requirements.</small>
+                    </div>
+                </div>
+
+                <div class="hst-form-grid">
+                    <div class="hst-form-field">
+                        <label asp-for="DownPaymentPercentage" class="form-label">Downpayment Percentage (%)</label>
+                        <input asp-for="DownPaymentPercentage" class="form-control" />
+                        <span asp-validation-for="DownPaymentPercentage" class="text-danger small"></span>
+                        <small class="hst-help">Percentage required before reservation confirmation.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hst-card">
+            <div class="hst-form-actions">
+                <button type="button" id="saveSettingsBtn" class="btn btn-primary">
+                    <i class="bi bi-save me-1"></i>Save Settings
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    @if (TempData["Success"] != null)
+    {
+        <script>
+            Swal.fire({
+                icon: "success",
+                title: "Success",
+                text: "@TempData["Success"]"
+            });
+        </script>
+    }
+
+    <script>
+        document.getElementById("saveSettingsBtn").addEventListener("click", function () {
+            const form = document.getElementById("hotelSettingsForm");
+
+            Swal.fire({
+                title: "Save Changes?",
+                text: "This will update hotel operational settings.",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, Save",
+                cancelButtonText: "Cancel",
+                confirmButtonColor: "#C9A56B",
+                cancelButtonColor: "#6c757d"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    </script>
+}

@@ -1,0 +1,214 @@
+﻿@model HotelManagementERP.ViewModel.LandingPage.ReservationSummaryViewModel
+
+@{
+    ViewData["Title"] = "Reservation Summary";
+    Layout = "~/Views/Shared/_GuestLayout.cshtml";
+
+    var room = ViewBag.Room as HotelManagementERP.Models.Room.Room;
+}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-10">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-header bg-white">
+
+                    <h3 class="mb-0">
+
+                        Reservation Summary
+
+                    </h3>
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="row">
+
+                        <!-- Guest -->
+
+                        <div class="col-lg-6">
+
+                            <div class="card border-0 bg-light mb-4">
+
+                                <div class="card-body">
+
+                                    <h5 class="mb-3">
+
+                                        Guest Information
+
+                                    </h5>
+
+                                    <p><strong>Name</strong><br />@Model.FirstName @Model.LastName</p>
+
+                                    <p><strong>Email</strong><br />@Model.Email</p>
+
+                                    <p><strong>Contact</strong><br />@Model.ContactNumber</p>
+
+                                    <p><strong>Address</strong><br />@Model.Address</p>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Reservation -->
+
+                        <div class="col-lg-6">
+
+                            <div class="card border-0 bg-light mb-4">
+
+                                <div class="card-body">
+
+                                    <h5 class="mb-3">
+
+                                        Reservation Details
+
+                                    </h5>
+
+                                    <p><strong>Check In</strong><br />@Model.CheckInDate.ToString("MMMM dd, yyyy")</p>
+
+                                    <p><strong>Check Out</strong><br />@Model.CheckOutDate.ToString("MMMM dd, yyyy")</p>
+
+                                    <p><strong>Adults</strong><br />@Model.Adults</p>
+
+                                    <p><strong>Children</strong><br />@Model.Children</p>
+
+                                    <p><strong>Special Request</strong><br />@(string.IsNullOrWhiteSpace(Model.SpecialRequest) ? "None" : Model.SpecialRequest)</p>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="card border-0 shadow-sm mb-4">
+
+                        <div class="row g-0">
+
+                            <div class="col-lg-5">
+
+                                <img src="@room?.ImagePath"
+                                     class="img-fluid rounded-start"
+                                     style="height:100%;object-fit:cover;" />
+
+                            </div>
+
+                            <div class="col-lg-7">
+
+                                <div class="card-body">
+
+                                    <h4>
+
+                                        @room?.RoomType?.Name
+
+                                    </h4>
+
+                                    <hr />
+
+                                    <p><strong>Room Number</strong> : @room?.RoomNumber</p>
+
+                                    <p><strong>Capacity</strong> : @room?.Capacity</p>
+
+                                    <p><strong>Bed Type</strong> : @room?.RoomType?.BedType</p>
+
+                                    <p><strong>View</strong> : @room?.RoomType?.ViewType</p>
+
+                                    <p><strong>Smoking</strong> : @(room?.IsSmoking == true ? "Smoking" : "Non-Smoking")</p>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="alert alert-warning">
+
+                        <h4 class="mb-2">
+
+                            Required Downpayment
+
+                        </h4>
+
+                        <h2 class="text-success">
+
+                            ₱@(((decimal)ViewBag.DownPayment).ToString("N2"))
+
+                        </h2>
+
+                        <small>
+
+                            The remaining balance will be paid during checkout.
+
+                        </small>
+
+                    </div>
+
+                    <form asp-action="ConfirmReservation"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <input asp-for="FirstName" type="hidden" />
+                        <input asp-for="LastName" type="hidden" />
+                        <input asp-for="Email" type="hidden" />
+                        <input asp-for="ContactNumber" type="hidden" />
+                        <input asp-for="Address" type="hidden" />
+                        <input asp-for="CheckInDate" type="hidden" />
+                        <input asp-for="CheckOutDate" type="hidden" />
+                        <input asp-for="Adults" type="hidden" />
+                        <input asp-for="Children" type="hidden" />
+                        <input asp-for="SpecialRequest" type="hidden" />
+                        <input asp-for="RoomId" type="hidden" />
+
+                        <div class="form-check mb-4">
+
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   required />
+
+                            <label class="form-check-label">
+
+                                I agree to the Terms and Conditions.
+
+                            </label>
+
+                        </div>
+
+                        <div class="text-end">
+
+                            <a asp-action="Reservation"
+                               class="btn btn-outline-secondary">
+
+                                Back
+
+                            </a>
+
+                            <button class="btn btn-book">
+
+                                Confirm Reservation
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

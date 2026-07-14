@@ -1,0 +1,218 @@
+﻿.hst-page {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding-bottom: 28px
+}
+
+.hst-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px
+}
+
+    .hst-toolbar h2 {
+        margin: 0 0 4px;
+        color: var(--text);
+        font-size: 24px;
+        font-weight: 800
+    }
+
+    .hst-toolbar p {
+        margin: 0;
+        color: var(--text-light);
+        font-size: 13px
+    }
+
+.hst-card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 18px
+}
+
+.hst-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 14px
+}
+
+    .hst-card-header h5 {
+        margin: 0;
+        color: var(--text);
+        font-size: 17px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 8px
+    }
+
+    .hst-card-header small {
+        color: var(--text-light);
+        font-size: 12px
+    }
+
+.hst-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 18px
+}
+
+.hst-detail-card {
+    position: relative;
+    overflow: hidden
+}
+
+    .hst-detail-card::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 5px;
+        background: var(--primary)
+    }
+
+.hst-tone-time {
+    background: linear-gradient(135deg,#fff 0%,rgba(201,165,107,.08) 100%)
+}
+
+.hst-tone-fee {
+    background: linear-gradient(135deg,#fff 0%,rgba(138,98,63,.08) 100%)
+}
+
+.hst-tone-tax {
+    background: linear-gradient(135deg,#fff 0%,rgba(111,143,114,.09) 100%)
+}
+
+.hst-tone-payment {
+    background: linear-gradient(135deg,#fff 0%,rgba(78,115,223,.07) 100%)
+}
+
+.hst-tone-time::before {
+    background: var(--primary)
+}
+
+.hst-tone-fee::before {
+    background: var(--brown,#8A623F)
+}
+
+.hst-tone-tax::before {
+    background: var(--success,#6F8F72)
+}
+
+.hst-tone-payment::before {
+    background: var(--blue,#4E73DF)
+}
+
+.hst-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 16px
+}
+
+.hst-form-field label, .hst-form-field .form-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-light);
+    margin-bottom: 6px
+}
+
+.hst-form-field .form-control, .hst-form-field .form-select {
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    font-size: 14px;
+    padding: 10px 12px;
+    background: #fff
+}
+
+    .hst-form-field .form-control:focus, .hst-form-field .form-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 .2rem rgba(201,165,107,.16)
+    }
+
+.hst-help {
+    display: block;
+    color: var(--text-light);
+    font-size: 12px;
+    margin-top: 5px
+}
+
+.hst-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 14px;
+    margin-bottom: 18px
+}
+
+.hst-summary-item {
+    background: #fff;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    border-radius: 16px;
+    padding: 16px 18px
+}
+
+    .hst-summary-item small {
+        display: block;
+        color: var(--text-light);
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        margin-bottom: 5px
+    }
+
+    .hst-summary-item strong {
+        display: block;
+        color: var(--text);
+        font-size: 16px;
+        font-weight: 900
+    }
+
+.hst-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px
+}
+
+@media(max-width:1199px) {
+    .hst-summary-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr))
+    }
+
+    .hst-grid {
+        grid-template-columns: 1fr
+    }
+}
+
+@media(max-width:767px) {
+    .hst-toolbar {
+        flex-direction: column;
+        align-items: flex-start
+    }
+
+    .hst-summary-grid, .hst-form-grid {
+        grid-template-columns: 1fr
+    }
+
+    .hst-card {
+        padding: 18px
+    }
+
+    .hst-form-actions {
+        flex-direction: column
+    }
+
+        .hst-form-actions .btn {
+            width: 100%
+        }
+}

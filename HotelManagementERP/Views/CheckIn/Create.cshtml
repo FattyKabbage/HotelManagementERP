@@ -1,0 +1,110 @@
+﻿@model HotelManagementERP.ViewModel.CheckIn.CreateCheckInViewModel
+
+@{
+    ViewData["Title"] = "Walk-In Check In";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="cin-page">
+    <div class="cin-toolbar">
+        <div>
+            <h2>Walk-In Check In</h2>
+            <p>Create a direct front desk check-in for a guest without an existing reservation.</p>
+        </div>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back to Check-Ins
+        </a>
+    </div>
+
+    <div class="cin-card">
+        <div class="cin-card-header">
+            <div>
+                <h5>Walk-In Stay Information</h5>
+                <small>Select the guest, assign an available room, and set expected checkout date.</small>
+            </div>
+        </div>
+
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="cin-form-grid">
+                <div class="cin-form-field">
+                    <label class="form-label">Guest</label>
+                    <select asp-for="GuestId" class="form-select">
+                        <option value="">Select Guest</option>
+                        @foreach (var guest in ViewBag.Guests)
+                        {
+                            <option value="@guest.Id">@guest.FirstName @guest.LastName</option>
+                        }
+                    </select>
+                    <span asp-validation-for="GuestId" class="text-danger small"></span>
+                </div>
+
+                <div class="cin-form-field">
+                    <label class="form-label">Room</label>
+                    <select asp-for="RoomId" class="form-select">
+                        <option value="">Select Available Room</option>
+                        @foreach (var room in ViewBag.Rooms)
+                        {
+                            <option value="@room.Id">Room @room.RoomNumber</option>
+                        }
+                    </select>
+                    <span asp-validation-for="RoomId" class="text-danger small"></span>
+                </div>
+
+                <div class="cin-form-field">
+                    <label asp-for="ExpectedCheckOutDate" class="form-label">Expected Check Out Date</label>
+                    <input asp-for="ExpectedCheckOutDate" type="date" class="form-control" />
+                    <span asp-validation-for="ExpectedCheckOutDate" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="cin-form-actions">
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle me-1"></i>Check In Guest
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    @if (TempData["Success"] != null)
+    {
+        <script>
+            Swal.fire({
+                icon: "success",
+                title: "Success",
+                text: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Success"]))
+            });
+        </script>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <script>
+            Swal.fire({
+                icon: "error",
+                title: "Error",
+                text: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Error"]))
+            });
+        </script>
+    }
+
+    @if (TempData["Info"] != null)
+    {
+        <script>
+            Swal.fire({
+                icon: "info",
+                title: "Notice",
+                text: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Info"]))
+            });
+        </script>
+    }
+}

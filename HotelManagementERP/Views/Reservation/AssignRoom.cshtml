@@ -1,0 +1,150 @@
+﻿@model HotelManagementERP.ViewModel.Reservation.AssignRoomViewModel
+@{
+    ViewData["Title"] = "Assign Room";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="rsv-page">
+    <div class="rsv-toolbar">
+        <div>
+            <h2>Room Assignment</h2>
+            <p>Assign an available room before completing guest check-in.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back
+        </a>
+    </div>
+
+    <div class="rsv-card">
+        <div class="rsv-card-header">
+            <div>
+                <h5>Reservation Information</h5>
+                <small>Guest billing remains based on the originally reserved room price.</small>
+            </div>
+        </div>
+
+        <div class="rsv-info-grid">
+            <div class="rsv-info-item">
+                <small>Reservation</small>
+                <strong>@Model.ReservationNumber</strong>
+            </div>
+            <div class="rsv-info-item">
+                <small>Guest</small>
+                <strong>@Model.GuestName</strong>
+            </div>
+            <div class="rsv-info-item">
+                <small>Reserved Room Price</small>
+                <strong class="rsv-success">₱@Model.ReservedPrice.ToString("N2")</strong>
+            </div>
+            <div class="rsv-info-item">
+                <small>Billing Rule</small>
+                <strong>Guest pays reserved price</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="rsv-card">
+        <div class="rsv-card-header">
+            <div>
+                <h5>Desired Room</h5>
+                <small>Original room selected during reservation.</small>
+            </div>
+        </div>
+
+        <div class="rsv-desired-room">
+            <div>
+                <h5>Room @Model.DesiredRoomNumber</h5>
+                <p>@Model.DesiredRoomType</p>
+            </div>
+
+            @if (Model.DesiredRoomAvailable)
+            {
+                <span class="rsv-status rsv-success">Available</span>
+            }
+            else
+            {
+                <span class="rsv-status rsv-danger">Occupied</span>
+            }
+        </div>
+
+        @if (!Model.DesiredRoomAvailable)
+        {
+            <div class="alert alert-warning mt-3 mb-0">
+                <i class="bi bi-exclamation-triangle me-1"></i>
+                The reserved room is unavailable. Please assign another room.
+            </div>
+        }
+    </div>
+
+    <form asp-action="AssignRoom" method="post">
+        @Html.AntiForgeryToken()
+        <input asp-for="ReservationId" type="hidden" />
+
+        <div class="rsv-card">
+            <h5 class="rsv-section-title">
+                <i class="bi bi-star-fill text-warning"></i>Reserved Room
+            </h5>
+
+            @if (Model.ReservedRoom.Any())
+            {
+                <div class="rsv-room-grid">
+                    @foreach (var room in Model.ReservedRoom)
+                    {
+                        @await Html.PartialAsync("_AssignRoomCard", room)
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="rsv-empty">No reserved room option available.</div>
+            }
+        </div>
+
+        <div class="rsv-card">
+            <h5 class="rsv-section-title">
+                <i class="bi bi-door-open text-success"></i>Same Room Type
+            </h5>
+
+            @if (Model.SameRoomType.Any())
+            {
+                <div class="rsv-room-grid">
+                    @foreach (var room in Model.SameRoomType)
+                    {
+                        @await Html.PartialAsync("_AssignRoomCard", room)
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="rsv-empty">No same room type alternatives available.</div>
+            }
+        </div>
+
+        <div class="rsv-card">
+            <h5 class="rsv-section-title">
+                <i class="bi bi-arrow-up-circle text-warning"></i>Complimentary Upgrades
+            </h5>
+
+            @if (Model.UpgradedRooms.Any())
+            {
+                <div class="rsv-room-grid">
+                    @foreach (var room in Model.UpgradedRooms)
+                    {
+                        @await Html.PartialAsync("_AssignRoomCard", room)
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="rsv-empty">No complimentary upgrade rooms available.</div>
+            }
+        </div>
+
+        <div class="rsv-form-actions">
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-door-open me-1"></i>Assign Room
+            </button>
+        </div>
+    </form>
+</div>

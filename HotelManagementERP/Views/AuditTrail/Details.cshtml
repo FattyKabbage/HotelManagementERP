@@ -1,0 +1,107 @@
+﻿@model HotelManagementERP.ViewModel.AuditTrail.AuditTrailItemViewModel
+
+@{
+    ViewData["Title"] = "Audit Details";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="audit-page">
+    <div class="audit-hero">
+        <div>
+            <span>Audit Record</span>
+            <h2>Activity Details</h2>
+            <p>Review the full details of this system modification.</p>
+        </div>
+
+        <a asp-action="Index" class="audit-back-btn">
+            <i class="bi bi-arrow-left"></i>
+            Back to Audit Trail
+        </a>
+    </div>
+
+    <div class="audit-details-grid">
+        <div class="audit-card">
+            <div class="audit-detail-list">
+                <div>
+                    <span>User</span>
+                    <strong>@Model.UserName</strong>
+                </div>
+
+                <div>
+                    <span>Role</span>
+                    <strong>@Model.UserRole</strong>
+                </div>
+
+                <div>
+                    <span>Action</span>
+                    <strong>@Model.Action</strong>
+                </div>
+
+                <div>
+                    <span>Module</span>
+                    <strong>@Model.Module</strong>
+                </div>
+
+                <div>
+                    <span>Entity</span>
+                    <strong>@Model.EntityName #@Model.EntityId</strong>
+                </div>
+
+                <div>
+                    <span>Date & Time</span>
+                    <strong>@Model.CreatedAt.ToString("MMMM dd, yyyy hh:mm tt")</strong>
+                </div>
+
+                <div>
+                    <span>IP Address</span>
+                    <strong>@(string.IsNullOrWhiteSpace(Model.IpAddress) ? "-" : Model.IpAddress)</strong>
+                </div>
+
+                <div>
+                    <span>Description</span>
+                    <strong>@Model.Description</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="audit-card">
+            <div class="audit-card-head">
+                <div>
+                    <h5>Changed Columns</h5>
+                    <small>Fields affected by this action</small>
+                </div>
+            </div>
+
+            <div class="audit-columns">
+                @foreach (var item in (Model.ChangedColumns ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    <span>@item.Trim()</span>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="audit-change-grid">
+        <div class="audit-card">
+            <div class="audit-card-head">
+                <div>
+                    <h5>Old Values</h5>
+                    <small>Previous data before modification</small>
+                </div>
+            </div>
+
+            <pre class="audit-json">@(string.IsNullOrWhiteSpace(Model.OldValues) ? "No old values available." : Model.OldValues)</pre>
+        </div>
+
+        <div class="audit-card">
+            <div class="audit-card-head">
+                <div>
+                    <h5>New Values</h5>
+                    <small>New data after modification</small>
+                </div>
+            </div>
+
+            <pre class="audit-json">@(string.IsNullOrWhiteSpace(Model.NewValues) ? "No new values available." : Model.NewValues)</pre>
+        </div>
+    </div>
+</div>

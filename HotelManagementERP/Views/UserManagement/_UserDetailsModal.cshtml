@@ -1,0 +1,113 @@
+﻿<div class="modal fade" id="userDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title">
+                        <i class="bi bi-person-circle me-2"></i>User Profile
+                    </h5>
+                    <small class="text-muted">Employee account and access information.</small>
+                </div>
+
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-lg-4">
+                        <div class="usm-modal-card usm-profile-card h-100">
+                            <img id="mAvatar"
+                                 src="https://ui-avatars.com/api/?background=C9A56B&color=fff&size=180&name=User"
+                                 class="rounded-circle mb-3"
+                                 alt="User Avatar" />
+
+                            <h4 id="mFullName"></h4>
+
+                            <div class="mt-2">
+                                <span id="mRole" class="usm-status usm-primary"></span>
+                            </div>
+
+                            <div class="mt-2">
+                                <span id="mStatus" class="usm-status usm-success"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-8">
+                        <div class="usm-modal-section">
+                            <h5>Account Information</h5>
+
+                            <div class="usm-info-grid">
+                                <div class="usm-info-item">
+                                    <small>Employee No.</small>
+                                    <strong id="mEmployeeNo"></strong>
+                                </div>
+
+                                <div class="usm-info-item">
+                                    <small>Username</small>
+                                    <strong id="mUsername"></strong>
+                                </div>
+
+                                <div class="usm-info-item">
+                                    <small>Email</small>
+                                    <strong id="mEmail"></strong>
+                                </div>
+
+                                <div class="usm-info-item">
+                                    <small>Phone</small>
+                                    <strong id="mPhone"></strong>
+                                </div>
+
+                                <div class="usm-info-item usm-info-full">
+                                    <small>Address</small>
+                                    <strong id="mAddress"></strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="usm-modal-section">
+                            <h5>Employment</h5>
+
+                            <div class="usm-info-grid">
+                                <div class="usm-info-item">
+                                    <small>Hire Date</small>
+                                    <strong id="mHireDate"></strong>
+                                </div>
+
+                                <div class="usm-info-item">
+                                    <small>Last Login</small>
+                                    <strong id="mLastLogin"></strong>
+                                </div>
+
+                                <div class="usm-info-item usm-info-full">
+                                    <small>Last Logout</small>
+                                    <strong id="mLastLogout"></strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="usm-modal-section mb-0">
+                            <h5>Audit Trail</h5>
+
+                            <div class="usm-info-grid">
+                                <div class="usm-info-item">
+                                    <small>Created By</small>
+                                    <strong id="mCreatedBy"></strong>
+                                </div>
+
+                                <div class="usm-info-item">
+                                    <small>Created Date</small>
+                                    <strong id="mCreatedDate"></strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>

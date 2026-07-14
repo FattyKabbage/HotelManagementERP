@@ -1,0 +1,249 @@
+﻿@model List<HotelManagementERP.ViewModel.RoomType.RoomTypeViewModel>
+
+@{
+    ViewData["Title"] = "Room Configuration";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var totalTypes = Model.Count;
+    var averageRate = Model.Any() ? Model.Average(x => x.BaseRate ?? 0) : 0;
+    var totalCapacity = Model.Sum(x => x.MaxAdults + x.MaxChildren);
+    var highestRate = Model.Any() ? Model.Max(x => x.BaseRate ?? 0) : 0;
+}
+
+<div class="rtp-page">
+    <div class="rtp-toolbar">
+        <div>
+            <h2>Room Configuration</h2>
+            <p>Configure room categories, pricing, capacity, bed types, and view types.</p>
+        </div>
+    </div>
+
+    <div class="rtp-kpi-row">
+        <div class="rtp-kpi-card">
+            <div class="rtp-kpi-left">
+                <div class="rtp-kpi-icon hm-gold">
+                    <i class="bi bi-building"></i>
+                </div>
+                <div>
+                    <span class="rtp-kpi-title">Room Types</span>
+                    <small class="rtp-kpi-sub">Configured categories</small>
+                </div>
+            </div>
+            <div class="rtp-kpi-value">@totalTypes</div>
+        </div>
+
+        <div class="rtp-kpi-card">
+            <div class="rtp-kpi-left">
+                <div class="rtp-kpi-icon hm-green">
+                    <i class="bi bi-cash-stack"></i>
+                </div>
+                <div>
+                    <span class="rtp-kpi-title">Average Rate</span>
+                    <small class="rtp-kpi-sub">Average base room price</small>
+                </div>
+            </div>
+            <div class="rtp-kpi-value">₱@averageRate.ToString("N0")</div>
+        </div>
+
+        <div class="rtp-kpi-card">
+            <div class="rtp-kpi-left">
+                <div class="rtp-kpi-icon hm-brown">
+                    <i class="bi bi-people"></i>
+                </div>
+                <div>
+                    <span class="rtp-kpi-title">Total Capacity</span>
+                    <small class="rtp-kpi-sub">Adults and children capacity</small>
+                </div>
+            </div>
+            <div class="rtp-kpi-value">@totalCapacity</div>
+        </div>
+
+        <div class="rtp-kpi-card">
+            <div class="rtp-kpi-left">
+                <div class="rtp-kpi-icon hm-red">
+                    <i class="bi bi-graph-up-arrow"></i>
+                </div>
+                <div>
+                    <span class="rtp-kpi-title">Highest Rate</span>
+                    <small class="rtp-kpi-sub">Premium configured rate</small>
+                </div>
+            </div>
+            <div class="rtp-kpi-value">₱@highestRate.ToString("N0")</div>
+        </div>
+    </div>
+
+    <div class="rtp-card hm-card">
+        <div class="rtp-card-header">
+            <div>
+                <h5>Room Types</h5>
+                <small>@Model.Count configured room type(s) found.</small>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table rtp-table js-paged-table" data-page-size="8">
+                <thead>
+                    <tr>
+                        <th>Room Type</th>
+                        <th>Base Rate</th>
+                        <th>Adults</th>
+                        <th>Children</th>
+                        <th>Bed Type</th>
+                        <th>View</th>
+                        <th width="100">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr data-row>
+                                <td class="fw-semibold">@item.Name</td>
+                                <td>₱@item.BaseRate?.ToString("N2")</td>
+                                <td>@item.MaxAdults</td>
+                                <td>@item.MaxChildren</td>
+                                <td>@item.BedType</td>
+                                <td>@item.ViewType</td>
+                                <td>
+                                    <div class="rtp-actions">
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-primary rtp-btn-icon editRoom"
+                                                title="Edit"
+                                                data-id="@item.Id"
+                                                data-name="@item.Name"
+                                                data-description="@item.Description"
+                                                data-price="@item.BaseRate"
+                                                data-adults="@item.MaxAdults"
+                                                data-children="@item.MaxChildren"
+                                                data-bed="@item.BedType"
+                                                data-view="@item.ViewType">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">No room types found.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="dashboard-pager" data-dashboard-pager></div>
+    </div>
+</div>
+
+<partial name="_EditRoomTypeModal" />
+
+@section Scripts {
+    <script>
+        let originalRoomType = {};
+
+        const fields = {
+            Id: document.getElementById("Id"),
+            Name: document.getElementById("Name"),
+            Description: document.getElementById("Description"),
+            BaseRate: document.getElementById("BaseRate"),
+            MaxAdults: document.getElementById("MaxAdults"),
+            MaxChildren: document.getElementById("MaxChildren"),
+            BedType: document.getElementById("BedType"),
+            ViewType: document.getElementById("ViewType")
+        };
+
+        const getCurrentRoomType = () => ({
+            Id: fields.Id.value.trim(),
+            Name: fields.Name.value.trim(),
+            Description: fields.Description.value.trim(),
+            BaseRate: fields.BaseRate.value.trim(),
+            MaxAdults: fields.MaxAdults.value.trim(),
+            MaxChildren: fields.MaxChildren.value.trim(),
+            BedType: fields.BedType.value.trim(),
+            ViewType: fields.ViewType.value.trim()
+        });
+
+        const hasChanges = () => {
+            const current = getCurrentRoomType();
+
+            return Object.keys(originalRoomType).some(key => {
+                return String(originalRoomType[key] ?? "").trim() !== String(current[key] ?? "").trim();
+            });
+        };
+
+        document.querySelectorAll(".editRoom").forEach(btn => {
+            btn.addEventListener("click", function () {
+                fields.Id.value = this.dataset.id || "";
+                fields.Name.value = this.dataset.name || "";
+                fields.Description.value = this.dataset.description || "";
+                fields.BaseRate.value = this.dataset.price || "";
+                fields.MaxAdults.value = this.dataset.adults || "";
+                fields.MaxChildren.value = this.dataset.children || "";
+                fields.BedType.value = this.dataset.bed || "";
+                fields.ViewType.value = this.dataset.view || "";
+
+                originalRoomType = getCurrentRoomType();
+
+                new bootstrap.Modal(document.getElementById("editRoomModal")).show();
+            });
+        });
+
+        document.getElementById("editRoomForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            if (!hasChanges()) {
+                Swal.fire({
+                    icon: "info",
+                    title: "No Changes Detected",
+                    text: "You did not change any room type information."
+                });
+
+                return;
+            }
+
+            Swal.fire({
+                title: "Save Changes?",
+                text: "This will update the selected room type configuration.",
+                icon: "question",
+                showCancelButton: true,
+                confirmButtonText: "Yes, Save",
+                cancelButtonText: "Cancel",
+                confirmButtonColor: "#C9A56B",
+                cancelButtonColor: "#6c757d"
+            }).then(result => {
+                if (result.isConfirmed) {
+                    e.target.submit();
+                }
+            });
+        });
+
+              @if (TempData["Success"] != null)
+        {
+                <text>
+                        Swal.fire({
+                            icon: "success",
+                            title: "Success",
+                            text: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Success"])),
+                            timer: 2500,
+                            showConfirmButton: false
+                        });
+                </text>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+                <text>
+                        Swal.fire({
+                            icon: "error",
+                            title: "Error",
+                            text: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Error"]))
+                        });
+                </text>
+        }
+    </script>
+}

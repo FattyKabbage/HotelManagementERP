@@ -1,0 +1,327 @@
+﻿@{
+    ViewData["Title"] = "Sojourn Hotel";
+    Layout = "~/Views/Shared/_GuestLayout.cshtml";
+}
+
+<section class="guest-hero">
+    <div class="guest-hero-bg"></div>
+
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="guest-hero-content">
+                    <span class="guest-eyebrow">
+                        <i class="bi bi-stars"></i>
+                        Welcome to Sojourn Hotel
+                    </span>
+
+                    <h1>
+                        A refined stay made for comfort, calm, and memorable moments.
+                    </h1>
+
+                    <p>
+                        Discover elegant rooms, warm hospitality, secure online reservations,
+                        and a hotel experience designed for business trips, family stays, and relaxing getaways.
+                    </p>
+
+                    <div class="guest-hero-actions">
+                        <a asp-action="Reservation" class="btn guest-btn-primary">
+                            Book Your Stay
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+
+                        <a asp-action="Rooms" class="btn guest-btn-light">
+                            View Rooms
+                        </a>
+                    </div>
+
+                    <div class="guest-hero-trust">
+                        <div>
+                            <strong>24/7</strong>
+                            <span>Front Desk</span>
+                        </div>
+                        <div>
+                            <strong>Secure</strong>
+                            <span>Online Payment</span>
+                        </div>
+                        <div>
+                            <strong>Premium</strong>
+                            <span>Guest Service</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="guest-hero-media">
+                    <img src="~/images/hotel/hero.png"
+                         alt="Sojourn Hotel"
+                         asp-append-version="true" />
+
+                    <div class="guest-floating-card guest-floating-top">
+                        <i class="bi bi-calendar-check"></i>
+                        <div>
+                            <strong>Easy Reservation</strong>
+                            <span>Book your stay in minutes</span>
+                        </div>
+                    </div>
+
+                    <div class="guest-floating-card guest-floating-bottom">
+                        <i class="bi bi-shield-check"></i>
+                        <div>
+                            <strong>Secure Downpayment</strong>
+                            <span>Powered by online payment</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="guest-section guest-section-soft">
+    <div class="container">
+        <div class="guest-section-head">
+            <span>Why stay with us</span>
+            <h2>Hospitality designed around your comfort.</h2>
+            <p>From check-in to checkout, Sojourn Hotel keeps your stay smooth, comfortable, and worry-free.</p>
+        </div>
+
+        <div class="guest-feature-grid">
+            <div class="guest-feature-card">
+                <div class="guest-feature-icon">
+                    <i class="bi bi-building"></i>
+                </div>
+                <h5>Elegant Rooms</h5>
+                <p>Relax in thoughtfully prepared rooms with modern amenities and warm interiors.</p>
+            </div>
+
+            <div class="guest-feature-card">
+                <div class="guest-feature-icon">
+                    <i class="bi bi-person-heart"></i>
+                </div>
+                <h5>Guest-Focused Service</h5>
+                <p>Our team is ready to assist with your needs before, during, and after your stay.</p>
+            </div>
+
+            <div class="guest-feature-card">
+                <div class="guest-feature-icon">
+                    <i class="bi bi-geo-alt"></i>
+                </div>
+                <h5>Convenient Location</h5>
+                <p>Stay close to local destinations, business areas, transport routes, and leisure spots.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="guest-section">
+    <div class="container">
+        <div class="guest-section-head guest-section-head-row">
+            <div>
+                <span>Featured rooms</span>
+                <h2>Choose the space that fits your stay.</h2>
+                <p>Explore our most requested room options for couples, families, and business travelers.</p>
+            </div>
+
+            <a asp-action="Rooms" class="guest-link">
+                See all rooms
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="guest-room-grid">
+            <div class="guest-room-card">
+                <div class="guest-room-image">
+                    <img src="~/images/hotel/deluxe.jpg"
+                         alt="Deluxe Room"
+                         asp-append-version="true" />
+                </div>
+                <div class="guest-room-body">
+                    <span>Comfort Stay</span>
+                    <h5>Deluxe Room</h5>
+                    <p>Perfect for couples and business travelers looking for comfort and simplicity.</p>
+                    <a asp-action="Reservation">Reserve now <i class="bi bi-arrow-right"></i></a>
+                </div>
+            </div>
+
+            <div class="guest-room-card">
+                <div class="guest-room-image">
+                    <img src="~/images/hotel/family.jpg"
+                         alt="Family Room"
+                         asp-append-version="true" />
+                </div>
+                <div class="guest-room-body">
+                    <span>Group Friendly</span>
+                    <h5>Family Room</h5>
+                    <p>Spacious accommodation designed for families and longer stays.</p>
+                    <a asp-action="Reservation">Reserve now <i class="bi bi-arrow-right"></i></a>
+                </div>
+            </div>
+
+            <div class="guest-room-card">
+                <div class="guest-room-image">
+                    <img src="~/images/hotel/executive.jpg"
+                         alt="Executive Room"
+                         asp-append-version="true" />
+                </div>
+                <div class="guest-room-body">
+                    <span>Business Ready</span>
+                    <h5>Executive Room</h5>
+                    <p>Elegant space for professionals who need rest, focus, and convenience.</p>
+                    <a asp-action="Reservation">Reserve now <i class="bi bi-arrow-right"></i></a>
+                </div>
+            </div>
+
+            <div class="guest-room-card">
+                <div class="guest-room-image">
+                    <img src="~/images/hotel/suite.jpg"
+                         alt="Suite Room"
+                         asp-append-version="true" />
+                </div>
+                <div class="guest-room-body">
+                    <span>Luxury Choice</span>
+                    <h5>Suite Room</h5>
+                    <p>A premium stay with refined details, privacy, and exclusive comfort.</p>
+                    <a asp-action="Reservation">Reserve now <i class="bi bi-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="guest-section guest-amenities-section">
+    <div class="container">
+        <div class="guest-section-head">
+            <span>Hotel amenities</span>
+            <h2>Everything you need for a comfortable stay.</h2>
+            <p>Enjoy essential services and relaxing amenities prepared for every guest.</p>
+        </div>
+
+        <div class="guest-amenity-grid">
+            <div class="guest-amenity-item">
+                <i class="bi bi-wifi"></i>
+                <span>Free WiFi</span>
+            </div>
+
+            <div class="guest-amenity-item">
+                <i class="bi bi-water"></i>
+                <span>Swimming Pool</span>
+            </div>
+
+            <div class="guest-amenity-item">
+                <i class="bi bi-cup-hot"></i>
+                <span>Restaurant</span>
+            </div>
+
+            <div class="guest-amenity-item">
+                <i class="bi bi-car-front"></i>
+                <span>Parking</span>
+            </div>
+
+            <div class="guest-amenity-item">
+                <i class="bi bi-heart-pulse"></i>
+                <span>Fitness Gym</span>
+            </div>
+
+            <div class="guest-amenity-item">
+                <i class="bi bi-airplane"></i>
+                <span>Airport Shuttle</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="guest-section">
+    <div class="container">
+        <div class="guest-process-card">
+            <div class="guest-process-intro">
+                <span>Simple booking process</span>
+                <h2>Reserve your room in three easy steps.</h2>
+                <p>Our guest reservation flow helps you find a room, review your stay, and proceed to secure payment.</p>
+            </div>
+
+            <div class="guest-process-steps">
+                <div class="guest-process-step">
+                    <strong>01</strong>
+                    <h6>Enter Stay Details</h6>
+                    <p>Choose your dates, guest count, and room preferences.</p>
+                </div>
+
+                <div class="guest-process-step">
+                    <strong>02</strong>
+                    <h6>Select a Room</h6>
+                    <p>Review recommended rooms based on your preferences.</p>
+                </div>
+
+                <div class="guest-process-step">
+                    <strong>03</strong>
+                    <h6>Confirm & Pay</h6>
+                    <p>Complete the required downpayment to confirm your reservation.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="guest-section guest-about-section">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="guest-about-image">
+                    <img src="~/images/hotel/hero.png"
+                         alt="About Sojourn Hotel"
+                         asp-append-version="true" />
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="guest-about-content">
+                    <span>About Sojourn Hotel</span>
+                    <h2>Modern comfort with genuine hospitality.</h2>
+                    <p>
+                        Sojourn Hotel combines calm interiors, reliable service, and convenient reservation technology
+                        to create a better guest experience from booking to checkout.
+                    </p>
+
+                    <div class="guest-about-list">
+                        <div>
+                            <i class="bi bi-check-circle"></i>
+                            <span>Comfortable rooms for different guest needs</span>
+                        </div>
+
+                        <div>
+                            <i class="bi bi-check-circle"></i>
+                            <span>Secure online reservation and downpayment process</span>
+                        </div>
+
+                        <div>
+                            <i class="bi bi-check-circle"></i>
+                            <span>Friendly front desk support and organized hotel operations</span>
+                        </div>
+                    </div>
+
+                    <a asp-action="Reservation" class="btn guest-btn-primary">
+                        Start Reservation
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="guest-final-cta">
+    <div class="container">
+        <div class="guest-final-card">
+            <span>Ready for your next stay?</span>
+            <h2>Book your Sojourn Hotel experience today.</h2>
+            <p>Reserve your room online and enjoy a smoother, faster guest journey.</p>
+
+            <a asp-action="Reservation" class="btn guest-btn-primary">
+                Book Now
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>

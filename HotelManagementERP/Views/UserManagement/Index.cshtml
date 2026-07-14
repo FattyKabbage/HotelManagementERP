@@ -1,0 +1,291 @@
+﻿@model HotelManagementERP.ViewModel.UserManagement.UserDashboardViewModel
+
+@{
+    ViewData["Title"] = "User Management";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var selectedRole = ViewBag.Role as string ?? "All";
+}
+
+<div class="usm-page">
+    <div class="usm-toolbar">
+        <div>
+            <h2>User Management</h2>
+            <p>Manage employee accounts, roles, access status, and duty activity.</p>
+        </div>
+
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>New User
+        </a>
+    </div>
+
+    <div class="usm-kpi-row">
+        <div class="usm-kpi-card">
+            <div class="usm-kpi-left">
+                <div class="usm-kpi-icon hm-gold">
+                    <i class="bi bi-people"></i>
+                </div>
+                <div>
+                    <span class="usm-kpi-title">Total Users</span>
+                    <small class="usm-kpi-sub">All employee accounts</small>
+                </div>
+            </div>
+            <div class="usm-kpi-value">@Model.TotalUsers</div>
+        </div>
+
+        <div class="usm-kpi-card">
+            <div class="usm-kpi-left">
+                <div class="usm-kpi-icon hm-green">
+                    <i class="bi bi-person-check"></i>
+                </div>
+                <div>
+                    <span class="usm-kpi-title">Active Users</span>
+                    <small class="usm-kpi-sub">Allowed system access</small>
+                </div>
+            </div>
+            <div class="usm-kpi-value">@Model.ActiveUsers</div>
+        </div>
+
+        <div class="usm-kpi-card">
+            <div class="usm-kpi-left">
+                <div class="usm-kpi-icon hm-brown">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <div>
+                    <span class="usm-kpi-title">On Duty</span>
+                    <small class="usm-kpi-sub">Currently active staff</small>
+                </div>
+            </div>
+            <div class="usm-kpi-value">@Model.OnDutyUsers</div>
+        </div>
+
+        <div class="usm-kpi-card">
+            <div class="usm-kpi-left">
+                <div class="usm-kpi-icon hm-red">
+                    <i class="bi bi-person-x"></i>
+                </div>
+                <div>
+                    <span class="usm-kpi-title">Inactive Users</span>
+                    <small class="usm-kpi-sub">Deactivated accounts</small>
+                </div>
+            </div>
+            <div class="usm-kpi-value">@Model.InactiveUsers</div>
+        </div>
+    </div>
+
+    <div class="usm-card">
+        <div class="usm-card-header">
+            <div>
+                <h5>User Filters</h5>
+                <small>Search employee accounts by name, employee number, or role.</small>
+            </div>
+        </div>
+
+        <form method="get">
+            <div class="usm-filter-grid">
+                <div>
+                    <label class="form-label">Search</label>
+                    <input type="text"
+                           name="searchTerm"
+                           value="@ViewBag.SearchTerm"
+                           class="form-control"
+                           placeholder="Search employee..." />
+                </div>
+
+                <div>
+                    <label class="form-label">Role</label>
+                    <select name="role" class="form-select">
+                        <option value="All" selected="@(selectedRole == "All")">All Roles</option>
+                        <option value="SuperAdmin" selected="@(selectedRole == "SuperAdmin")">Super Admin</option>
+                        <option value="Manager" selected="@(selectedRole == "Manager")">Manager</option>
+                        <option value="Receptionist" selected="@(selectedRole == "Receptionist")">Receptionist</option>
+                        <option value="Housekeeping" selected="@(selectedRole == "Housekeeping")">Housekeeping</option>
+                    </select>
+                </div>
+
+                <div>
+                    <button class="btn btn-primary">
+                        <i class="bi bi-search me-1"></i>Search
+                    </button>
+                </div>
+
+                <div>
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-clockwise me-1"></i>Reset
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="usm-card hm-card">
+        <div class="usm-card-header">
+            <div>
+                <h5>User Accounts</h5>
+                <small>@Model.Users.Count employee account(s) found.</small>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table usm-table js-paged-table" data-page-size="8">
+                <thead>
+                    <tr>
+                        <th>Employee No.</th>
+                        <th>Name</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Duty</th>
+                        <th width="210">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.Users.Any())
+                    {
+                        foreach (var item in Model.Users)
+                        {
+                            <tr data-row>
+                                <td class="fw-semibold">@item.EmployeeNo</td>
+                                <td>@item.FullName</td>
+                                <td><span class="@RoleClass(item.Role)">@item.Role</span></td>
+                                <td>
+                                    <span class="@AccountStatusClass(item.IsActive)">
+                                        @(item.IsActive ? "Active" : "Inactive")
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="@DutyStatusClass(item.IsOnDuty)">
+                                        @(item.IsOnDuty ? "On Duty" : "Off Duty")
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="usm-actions">
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-info usm-btn-icon view-user"
+                                                data-id="@item.Id"
+                                                title="View">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+
+                                        @if (item.IsActive)
+                                        {
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger deactivate-user"
+                                                    data-id="@item.Id"
+                                                    data-name="@item.FullName">
+                                                <i class="bi bi-person-x me-1"></i>Deactivate
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <form asp-action="Deactivate" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@item.Id" />
+
+                                                <button class="btn btn-sm btn-outline-success">
+                                                    <i class="bi bi-person-check me-1"></i>Activate
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">No users found.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="dashboard-pager" data-dashboard-pager></div>
+    </div>
+</div>
+
+<partial name="_UserDetailsModal" />
+<partial name="_DeactivateModal" />
+
+@section Scripts {
+    <script>
+        const roleClass = role => {
+            role = (role || "").toLowerCase();
+
+            if (role.includes("super")) return "usm-status usm-danger";
+            if (role.includes("manager")) return "usm-status usm-primary";
+            if (role.includes("reception")) return "usm-status usm-success";
+            if (role.includes("house")) return "usm-status usm-warning";
+
+            return "usm-status usm-muted";
+        };
+
+        const accountStatusClass = status => {
+            status = (status || "").toLowerCase();
+            return status.includes("active") && !status.includes("inactive")
+                ? "usm-status usm-success"
+                : "usm-status usm-danger";
+        };
+
+        document.querySelectorAll(".view-user").forEach(btn => {
+            btn.addEventListener("click", async () => {
+                const id = btn.dataset.id;
+                const response = await fetch(`/UserManagement/GetUser?id=${id}`);
+                const user = await response.json();
+
+                document.getElementById("mEmployeeNo").innerText = user.employeeNo;
+                document.getElementById("mRole").innerText = user.role;
+                document.getElementById("mFullName").innerText = user.fullName;
+                document.getElementById("mUsername").innerText = user.username;
+                document.getElementById("mEmail").innerText = user.email;
+                document.getElementById("mPhone").innerText = user.phone;
+                document.getElementById("mAddress").innerText = user.address;
+                document.getElementById("mHireDate").innerText = user.hireDate;
+                document.getElementById("mStatus").innerText = user.status;
+                document.getElementById("mLastLogin").innerText = user.lastLogin ?? "-";
+                document.getElementById("mLastLogout").innerText = user.lastLogout ?? "-";
+                document.getElementById("mCreatedBy").innerText = user.createdBy;
+                document.getElementById("mCreatedDate").innerText = user.createdDate;
+
+                document.getElementById("mRole").className = roleClass(user.role);
+                document.getElementById("mStatus").className = accountStatusClass(user.status);
+
+                new bootstrap.Modal(document.getElementById("userDetailsModal")).show();
+            });
+        });
+
+        document.querySelectorAll(".deactivate-user").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.getElementById("DeactivateUserId").value = btn.dataset.id;
+                document.getElementById("DeactivateUserName").innerText = btn.dataset.name;
+
+                new bootstrap.Modal(document.getElementById("deactivateModal")).show();
+            });
+        });
+    </script>
+}
+
+@functions {
+    private static string AccountStatusClass(bool active)
+    {
+        return active ? "usm-status usm-success" : "usm-status usm-danger";
+    }
+
+    private static string DutyStatusClass(bool onDuty)
+    {
+        return onDuty ? "usm-status usm-primary" : "usm-status usm-muted";
+    }
+
+    private static string RoleClass(string role)
+    {
+        role = role?.ToLower() ?? "";
+
+        if (role.Contains("super")) return "usm-status usm-danger";
+        if (role.Contains("manager")) return "usm-status usm-primary";
+        if (role.Contains("reception")) return "usm-status usm-success";
+        if (role.Contains("house")) return "usm-status usm-warning";
+
+        return "usm-status usm-muted";
+    }
+}

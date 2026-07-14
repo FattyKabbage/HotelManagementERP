@@ -1,0 +1,241 @@
+﻿@model HotelManagementERP.ViewModel.Billing.BillingDetailsViewModel
+
+@{
+    ViewData["Title"] = "Official Receipt";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="bil-page">
+    <div class="bil-card bil-detail-card bil-tone-receipt">
+        <div class="bil-receipt-head">
+            <h2>HOTEL MANAGEMENT ERP</h2>
+            <p>Official Receipt</p>
+        </div>
+
+        <div class="bil-info-grid">
+            <div class="bil-info-item">
+                <small>Receipt No.</small>
+                <strong>@Model.ReceiptNumber</strong>
+            </div>
+
+            <div class="bil-info-item">
+                <small>Receipt Generated</small>
+                <strong>@Model.ReceiptGeneratedDate?.ToString("MMM dd, yyyy hh:mm tt")</strong>
+            </div>
+
+            <div class="bil-info-item">
+                <small>Payment Date</small>
+                <strong>@Model.PaymentDate?.ToString("MMM dd, yyyy hh:mm tt")</strong>
+            </div>
+
+            <div class="bil-info-item">
+                <small>Payment Status</small>
+                <strong class="@PaymentStatusClass(Model.PaymentStatus)">@Model.PaymentStatus</strong>
+            </div>
+
+            <div class="bil-info-item">
+                <small>Received By</small>
+                <strong>@Model.ReceivedBy</strong>
+            </div>
+
+            <div class="bil-info-item">
+                <small>Printed By</small>
+                <strong>@Model.PrintedBy</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="bil-detail-grid">
+        <div class="bil-card bil-detail-card bil-tone-guest">
+            <div class="bil-card-header">
+                <div>
+                    <h5><i class="bi bi-person-circle"></i>Guest Information</h5>
+                    <small>Guest and stay reference for this receipt.</small>
+                </div>
+            </div>
+
+            <div class="bil-info-grid">
+                <div class="bil-info-item">
+                    <small>Guest Name</small>
+                    <strong>@Model.GuestName</strong>
+                </div>
+
+                <div class="bil-info-item">
+                    <small>Room Number</small>
+                    <strong>@Model.RoomNumber</strong>
+                </div>
+
+                <div class="bil-info-item bil-info-full">
+                    <small>Reservation No.</small>
+                    <strong>@(string.IsNullOrWhiteSpace(Model.ReservationNumber) ? "-" : Model.ReservationNumber)</strong>
+                </div>
+
+                <div class="bil-info-item">
+                    <small>Check In</small>
+                    <strong>@Model.CheckInDate.ToString("MMM dd, yyyy hh:mm tt")</strong>
+                </div>
+
+                <div class="bil-info-item">
+                    <small>Check Out</small>
+                    <strong>@Model.CheckOutDate.ToString("MMM dd, yyyy hh:mm tt")</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="bil-card bil-detail-card bil-tone-payment">
+            <div class="bil-card-header">
+                <div>
+                    <h5><i class="bi bi-credit-card"></i>Payment Information</h5>
+                    <small>Payment method, received amount, and reference.</small>
+                </div>
+            </div>
+
+            <div class="bil-info-grid">
+                <div class="bil-info-item">
+                    <small>Payment Method</small>
+                    <strong>@Model.PaymentMethod</strong>
+                </div>
+
+                <div class="bil-info-item">
+                    <small>Amount Received</small>
+                    <strong>@Model.Currency @Model.AmountReceived.ToString("N2")</strong>
+                </div>
+
+                <div class="bil-info-item">
+                    <small>Change</small>
+                    <strong>@Model.Currency @Model.ChangeAmount.ToString("N2")</strong>
+                </div>
+
+                <div class="bil-info-item">
+                    <small>Reference Number</small>
+                    <strong>@(string.IsNullOrWhiteSpace(Model.ReferenceNumber) ? "-" : Model.ReferenceNumber)</strong>
+                </div>
+
+                <div class="bil-info-item bil-info-full">
+                    <small>Remarks</small>
+                    <strong>@(string.IsNullOrWhiteSpace(Model.Remarks) ? "-" : Model.Remarks)</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bil-card bil-detail-card bil-tone-charges">
+        <div class="bil-card-header">
+            <div>
+                <h5><i class="bi bi-cash-stack"></i>Charge Summary</h5>
+                <small>Final charge breakdown for this receipt.</small>
+            </div>
+        </div>
+
+        <div class="bil-charge-row">
+            <span>Room Charge</span>
+            <strong>@Model.Currency @Model.RoomCharge.ToString("N2")</strong>
+        </div>
+
+        <div class="bil-charge-row">
+            <span>Late Checkout Fee</span>
+            <strong>@Model.Currency @Model.LateCheckoutFee.ToString("N2")</strong>
+        </div>
+
+        <div class="bil-charge-row">
+            <span>Damage Charges</span>
+            <strong>@Model.Currency @Model.DamageCharges.ToString("N2")</strong>
+        </div>
+
+        <div class="bil-charge-row">
+            <span>Other Charges</span>
+            <strong>@Model.Currency @Model.OtherCharges.ToString("N2")</strong>
+        </div>
+
+        <div class="bil-charge-row">
+            <span>Subtotal</span>
+            <strong>@Model.Currency @Model.SubTotal.ToString("N2")</strong>
+        </div>
+
+        <div class="bil-charge-row">
+            <span>Tax (@Model.TaxRate%)</span>
+            <strong>@Model.Currency @Model.TaxAmount.ToString("N2")</strong>
+        </div>
+
+        <div class="bil-charge-row">
+            <span>Service Charge (@Model.ServiceChargeRate%)</span>
+            <strong>@Model.Currency @Model.ServiceChargeAmount.ToString("N2")</strong>
+        </div>
+
+        <div class="bil-charge-row bil-charge-total">
+            <span>Grand Total</span>
+            <strong>@Model.Currency @Model.GrandTotal.ToString("N2")</strong>
+        </div>
+    </div>
+
+    <div class="bil-thankyou">
+        <h5>Thank You!</h5>
+        <p>
+            Thank you for staying with us.<br />
+            This receipt serves as your official proof of payment.
+        </p>
+    </div>
+
+    <div class="bil-form-actions">
+        <button type="button" class="btn btn-primary" onclick="window.print()">
+            <i class="bi bi-printer me-1"></i>Print Receipt
+        </button>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back to Billing
+        </a>
+    </div>
+</div>
+
+@functions {
+    private static string PaymentStatusClass(string status)
+    {
+        status = status?.ToLower() ?? "";
+
+        if (status.Contains("paid") || status.Contains("completed"))
+            return "bil-status bil-success";
+
+        if (status.Contains("pending") || status.Contains("awaiting"))
+            return "bil-status bil-warning";
+
+        if (status.Contains("failed") || status.Contains("unpaid"))
+            return "bil-status bil-danger";
+
+        return "bil-status bil-muted";
+    }
+}
+
+@section Scripts {
+    @if (TempData["Success"] != null)
+    {
+        <script>
+            Swal.fire({
+                icon: "success",
+                title: "Success",
+                text: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Success"]))
+            });
+        </script>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <script>
+            Swal.fire({
+                icon: "error",
+                title: "Error",
+                text: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Error"]))
+            });
+        </script>
+    }
+
+    @if (TempData["Info"] != null)
+    {
+        <script>
+            Swal.fire({
+                icon: "info",
+                title: "Notice",
+                text: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Info"]))
+            });
+        </script>
+    }
+}

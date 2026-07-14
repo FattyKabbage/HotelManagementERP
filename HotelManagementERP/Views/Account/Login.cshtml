@@ -1,0 +1,156 @@
+﻿@model HotelManagementERP.Models.LoginViewModel
+
+@{
+    Layout = "~/Views/Shared/_LoginLayout.cshtml";
+    ViewData["Title"] = "Login";
+}
+
+<div class="login-shell">
+    <section class="login-showcase">
+        <div class="login-showcase-bg login-shape-one"></div>
+        <div class="login-showcase-bg login-shape-two"></div>
+
+        <div class="login-brand-block">
+            <img src="~/images/logo.png"
+                 class="login-showcase-logo"
+                 alt="Sojourn Hotel Logo" />
+
+            <div>
+                <span>SOJOURN ERP</span>
+                <h1>Hotel Operations Workspace</h1>
+            </div>
+        </div>
+
+        <div class="login-showcase-content">
+            <h2>Welcome back to Sojourn Hotel.</h2>
+
+            <p>
+                Sign in to manage reservations, check-ins, checkouts, billing,
+                housekeeping, room operations, and daily hotel workflows in one secure workspace.
+            </p>
+        </div>
+
+        <div class="login-showcase-note">
+            <i class="bi bi-shield-check"></i>
+            <span>Authorized hotel staff access only.</span>
+        </div>
+    </section>
+
+    <section class="login-panel">
+        <div class="login-card">
+            <div class="login-card-header">
+                <img src="~/images/logo.png"
+                     class="login-logo"
+                     alt="Sojourn Hotel Logo" />
+
+                
+
+                <h2>Sign in to SOJOURN ERP</h2>
+
+                <p>
+                    Enter your account credentials to access the hotel operations dashboard.
+                </p>
+            </div>
+
+            <form asp-action="Login"
+                  method="post"
+                  class="login-form">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger login-validation mb-3"></div>
+
+                <div class="login-field">
+                    <label asp-for="Login" class="form-label">
+                        Username or Email
+                    </label>
+
+                    <div class="login-input-shell">
+                        <i class="bi bi-person"></i>
+
+                        <input asp-for="Login"
+                               class="form-control"
+                               placeholder="Enter username or email"
+                               autocomplete="username" />
+                    </div>
+
+                    <span asp-validation-for="Login"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="login-field">
+                    <label asp-for="Password" class="form-label">
+                        Password
+                    </label>
+
+                    <div class="login-input-shell login-password-shell">
+                        <i class="bi bi-lock"></i>
+
+                        <input asp-for="Password"
+                               type="password"
+                               class="form-control"
+                               id="PasswordInput"
+                               placeholder="Enter password"
+                               autocomplete="current-password" />
+
+                        <button type="button"
+                                class="login-password-toggle"
+                                id="togglePassword"
+                                aria-label="Show password">
+                            <i class="bi bi-eye-fill"></i>
+                        </button>
+                    </div>
+
+                    <span asp-validation-for="Password"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="login-options">
+                    <div class="form-check">
+                        <input asp-for="RememberMe"
+                               class="form-check-input" />
+
+                        <label asp-for="RememberMe"
+                               class="form-check-label">
+                            Remember me
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit"
+                        class="btn login-submit">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    Sign In
+                </button>
+            </form>
+
+            <div class="login-card-footer">
+                <i class="bi bi-shield-check"></i>
+                <span>Secure access for authorized hotel staff only.</span>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const password = document.getElementById("PasswordInput");
+            const toggle = document.getElementById("togglePassword");
+            const icon = toggle?.querySelector("i");
+
+            if (!password || !toggle || !icon) return;
+
+            toggle.addEventListener("click", function () {
+                const isHidden = password.type === "password";
+
+                password.type = isHidden ? "text" : "password";
+                icon.classList.toggle("bi-eye-fill", !isHidden);
+                icon.classList.toggle("bi-eye-slash-fill", isHidden);
+                toggle.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+            });
+        });
+    </script>
+}

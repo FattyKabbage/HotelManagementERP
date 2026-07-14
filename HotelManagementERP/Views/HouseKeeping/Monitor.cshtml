@@ -1,0 +1,289 @@
+﻿@model HotelManagementERP.ViewModel.Housekeeping.HousekeepingMonitorViewModel
+
+@{
+    ViewData["Title"] = "Housekeeping Monitor";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="hkp-page">
+    <div class="hkp-toolbar">
+        <div>
+            <h2>Housekeeping Monitor</h2>
+            <p>Monitor housekeeping workload, room readiness, assigned tasks, and staff availability.</p>
+        </div>
+    </div>
+
+    <div class="hkp-kpi-row">
+        <div class="hkp-kpi-card">
+            <div class="hkp-kpi-left">
+                <div class="hkp-kpi-icon hm-brown">
+                    <i class="bi bi-search"></i>
+                </div>
+                <div>
+                    <span class="hkp-kpi-title">Pending Inspection</span>
+                    <small class="hkp-kpi-sub">Rooms awaiting review</small>
+                </div>
+            </div>
+            <div class="hkp-kpi-value">@Model.PendingInspection</div>
+        </div>
+
+        <div class="hkp-kpi-card">
+            <div class="hkp-kpi-left">
+                <div class="hkp-kpi-icon hm-gold">
+                    <i class="bi bi-bucket"></i>
+                </div>
+                <div>
+                    <span class="hkp-kpi-title">Cleaning</span>
+                    <small class="hkp-kpi-sub">Active cleaning tasks</small>
+                </div>
+            </div>
+            <div class="hkp-kpi-value">@Model.Cleaning</div>
+        </div>
+
+        <div class="hkp-kpi-card">
+            <div class="hkp-kpi-left">
+                <div class="hkp-kpi-icon hm-green">
+                    <i class="bi bi-person-check"></i>
+                </div>
+                <div>
+                    <span class="hkp-kpi-title">Available Staff</span>
+                    <small class="hkp-kpi-sub">Ready for assignment</small>
+                </div>
+            </div>
+            <div class="hkp-kpi-value">@Model.AvailableHousekeepers</div>
+        </div>
+
+        <div class="hkp-kpi-card">
+            <div class="hkp-kpi-left">
+                <div class="hkp-kpi-icon hm-red">
+                    <i class="bi bi-tools"></i>
+                </div>
+                <div>
+                    <span class="hkp-kpi-title">Maintenance Rooms</span>
+                    <small class="hkp-kpi-sub">Rooms with damage</small>
+                </div>
+            </div>
+            <div class="hkp-kpi-value">@Model.MaintenanceRooms</div>
+        </div>
+    </div>
+
+    <div class="hkp-monitor-grid">
+        <div class="hkp-card hm-card">
+            <div class="hkp-card-header">
+                <div>
+                    <h5><i class="bi bi-activity me-1"></i>Active Housekeeping Tasks</h5>
+                    <small>@Model.ActiveTasks.Count active task(s) currently being monitored.</small>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table hkp-table js-paged-table" data-page-size="5">
+                    <thead>
+                        <tr>
+                            <th>Guest</th>
+                            <th>Room</th>
+                            <th>Assigned To</th>
+                            <th>Status</th>
+                            <th>Damage</th>
+                            <th>Assigned Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (Model.ActiveTasks.Any())
+                        {
+                            foreach (var item in Model.ActiveTasks)
+                            {
+                                <tr data-row>
+                                    <td class="fw-semibold">@item.GuestName</td>
+                                    <td>@item.RoomNumber</td>
+                                    <td>@item.AssignedHousekeeper</td>
+                                    <td><span class="@TaskStatusClass(item.Status)">@item.Status</span></td>
+                                    <td><span class="@DamageStatusClass(item.HasDamage)">@DamageText(item.HasDamage)</span></td>
+                                    <td>@item.AssignedDate.ToString("MMM dd, yyyy hh:mm tt")</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6">
+                                    <div class="hkp-empty">
+                                        No active housekeeping tasks.
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="dashboard-pager" data-dashboard-pager></div>
+        </div>
+        <div class="hkp-card hm-card">
+            <div class="hkp-card-header">
+                <div>
+                    <h5><i class="bi bi-person-workspace me-1"></i>Housekeeper Availability</h5>
+                    <small>@Model.Housekeepers.Count housekeeping staff account(s) found.</small>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table hkp-table js-paged-table" data-page-size="5">
+                    <thead>
+                        <tr>
+                            <th>Housekeeper</th>
+                            <th>Status</th>
+                            <th>Room</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (Model.Housekeepers.Any())
+                        {
+                            foreach (var item in Model.Housekeepers)
+                            {
+                                <tr data-row>
+                                    <td>
+                                        <div class="fw-semibold">@item.FullName</div>
+                                        <small class="text-muted">@item.Email</small>
+                                    </td>
+
+                                    <td>
+                                        <span class="@StaffStatusClass(item.IsActive, item.IsOnDuty, item.ActiveTaskCount)">
+                                            @StaffStatusText(item.IsActive, item.IsOnDuty, item.ActiveTaskCount)
+                                        </span>
+                                    </td>
+
+                                    <td>@item.CurrentRoom</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="3">
+                                    <div class="hkp-empty">
+                                        No housekeeping staff found.
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="dashboard-pager" data-dashboard-pager></div>
+        </div>
+    </div>
+
+    <div class="hkp-card hm-card">
+        <div class="hkp-card-header">
+            <div>
+                <h5><i class="bi bi-clock-history me-1"></i>Recent Housekeeping Activity</h5>
+                <small>Latest inspection and cleaning task activity.</small>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table hkp-table js-paged-table" data-page-size="5">
+                <thead>
+                    <tr>
+                        <th>Guest</th>
+                        <th>Room</th>
+                        <th>Assigned To</th>
+                        <th>Status</th>
+                        <th>Damage</th>
+                        <th>Assigned Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.RecentTasks.Any())
+                    {
+                        foreach (var item in Model.RecentTasks)
+                        {
+                            <tr data-row>
+                                <td class="fw-semibold">@item.GuestName</td>
+                                <td>@item.RoomNumber</td>
+                                <td>@item.AssignedHousekeeper</td>
+                                <td><span class="@TaskStatusClass(item.Status)">@item.Status</span></td>
+                                <td><span class="@DamageStatusClass(item.HasDamage)">@DamageText(item.HasDamage)</span></td>
+                                <td>@item.AssignedDate.ToString("MMM dd, yyyy hh:mm tt")</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6">
+                                <div class="hkp-empty">
+                                    No recent housekeeping activity.
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="dashboard-pager" data-dashboard-pager></div>
+    </div>
+
+    
+</div>
+
+@functions {
+    private static string TaskStatusClass(string status)
+    {
+        status = status?.ToLower() ?? "";
+
+        if (status.Contains("completed")) return "hkp-status hkp-success";
+        if (status.Contains("cleaning")) return "hkp-status hkp-primary";
+        if (status.Contains("inspection")) return "hkp-status hkp-warning";
+        if (status.Contains("pending")) return "hkp-status hkp-muted";
+
+        return "hkp-status hkp-muted";
+    }
+
+    private static string DamageText(bool hasDamage) => hasDamage ? "Damage Found" : "No Damage";
+
+    private static string DamageStatusClass(bool hasDamage)
+    {
+        return hasDamage ? "hkp-status hkp-danger" : "hkp-status hkp-success";
+    }
+
+    private static string StaffStatusText(bool active, bool onDuty, int activeTaskCount)
+    {
+        if (!active || !onDuty)
+            return "Offline";
+
+        if (activeTaskCount > 0)
+            return "Cleaning";
+
+        return "Available";
+    }
+
+    private static string StaffStatusClass(bool active, bool onDuty, int activeTaskCount)
+    {
+        if (!active || !onDuty)
+            return "hkp-status hkp-muted";
+
+        if (activeTaskCount > 0)
+            return "hkp-status hkp-primary";
+
+        return "hkp-status hkp-success";
+    }
+
+    private static string RoomStatusClass(string status)
+    {
+        status = status?.ToLower() ?? "";
+
+        if (status.Contains("available")) return "hkp-status hkp-success";
+        if (status.Contains("cleaning")) return "hkp-status hkp-warning";
+        if (status.Contains("maintenance")) return "hkp-status hkp-danger";
+        if (status.Contains("occupied")) return "hkp-status hkp-primary";
+
+        return "hkp-status hkp-muted";
+    }
+}

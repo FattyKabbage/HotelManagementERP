@@ -1,0 +1,55 @@
+﻿@model HotelManagementERP.ViewModel.Room.RoomDashboardViewModel
+
+<div class="room-kpi-row">
+    <div class="room-kpi-card">
+        <div class="room-kpi-left">
+            <div class="room-kpi-icon hm-gold">
+                <i class="bi bi-door-open"></i>
+            </div>
+            <div>
+                <span class="room-kpi-title">Total Rooms</span>
+                <small class="room-kpi-sub">All active hotel rooms</small>
+            </div>
+        </div>
+        <div class="room-kpi-value">@Model.TotalRooms</div>
+    </div>
+
+    <div class="room-kpi-card">
+        <div class="room-kpi-left">
+            <div class="room-kpi-icon hm-green">
+                <i class="bi bi-check2-circle"></i>
+            </div>
+            <div>
+                <span class="room-kpi-title">Available</span>
+                <small class="room-kpi-sub">Ready for assignment</small>
+            </div>
+        </div>
+        <div class="room-kpi-value">@Model.AvailableRooms</div>
+    </div>
+
+    <div class="room-kpi-card">
+        <div class="room-kpi-left">
+            <div class="room-kpi-icon hm-brown">
+                <i class="bi bi-person-check"></i>
+            </div>
+            <div>
+                <span class="room-kpi-title">Occupied</span>
+                <small class="room-kpi-sub">Currently in use</small>
+            </div>
+        </div>
+        <div class="room-kpi-value">@Model.OccupiedRooms</div>
+    </div>
+
+    <div class="room-kpi-card">
+        <div class="room-kpi-left">
+            <div class="room-kpi-icon hm-red">
+                <i class="bi bi-tools"></i>
+            </div>
+            <div>
+                <span class="room-kpi-title">Maintenance</span>
+                <small class="room-kpi-sub">Needs service attention</small>
+            </div>
+        </div>
+        <div class="room-kpi-value">@Model.MaintenanceRooms</div>
+    </div>
+</div>

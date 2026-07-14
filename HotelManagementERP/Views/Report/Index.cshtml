@@ -1,0 +1,128 @@
+﻿@model HotelManagementERP.ViewModel.Reports.ReportDashboardViewModel
+
+@{
+    ViewData["Title"] = "Reports";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="rpt-page">
+    <div class="rpt-toolbar">
+        <div>
+            <h2>Reports</h2>
+            <p>Generate operational, financial, and employee reports.</p>
+        </div>
+    </div>
+
+    <div class="rpt-kpi-row">
+        <div class="rpt-kpi-card">
+            <div class="rpt-kpi-left">
+                <div class="rpt-kpi-icon hm-gold"><i class="bi bi-cash-stack"></i></div>
+                <div>
+                    <span class="rpt-kpi-title">Revenue</span>
+                    <small class="rpt-kpi-sub">Paid transaction total</small>
+                </div>
+            </div>
+            <div class="rpt-kpi-value">₱@Model.TotalRevenue.ToString("N0")</div>
+        </div>
+
+        <div class="rpt-kpi-card">
+            <div class="rpt-kpi-left">
+                <div class="rpt-kpi-icon hm-green"><i class="bi bi-calendar2-check"></i></div>
+                <div>
+                    <span class="rpt-kpi-title">Reservations</span>
+                    <small class="rpt-kpi-sub">Total booking records</small>
+                </div>
+            </div>
+            <div class="rpt-kpi-value">@Model.TotalReservations</div>
+        </div>
+
+        <div class="rpt-kpi-card">
+            <div class="rpt-kpi-left">
+                <div class="rpt-kpi-icon hm-brown"><i class="bi bi-box-arrow-in-right"></i></div>
+                <div>
+                    <span class="rpt-kpi-title">Check-Ins</span>
+                    <small class="rpt-kpi-sub">Guest arrivals</small>
+                </div>
+            </div>
+            <div class="rpt-kpi-value">@Model.TotalCheckIns</div>
+        </div>
+
+        <div class="rpt-kpi-card">
+            <div class="rpt-kpi-left">
+                <div class="rpt-kpi-icon hm-red"><i class="bi bi-box-arrow-right"></i></div>
+                <div>
+                    <span class="rpt-kpi-title">Check-Outs</span>
+                    <small class="rpt-kpi-sub">Guest departures</small>
+                </div>
+            </div>
+            <div class="rpt-kpi-value">@Model.TotalCheckOuts</div>
+        </div>
+
+        <div class="rpt-kpi-card">
+            <div class="rpt-kpi-left">
+                <div class="rpt-kpi-icon hm-gold"><i class="bi bi-receipt"></i></div>
+                <div>
+                    <span class="rpt-kpi-title">Billings</span>
+                    <small class="rpt-kpi-sub">Billing records</small>
+                </div>
+            </div>
+            <div class="rpt-kpi-value">@Model.TotalBillings</div>
+        </div>
+    </div>
+
+    <partial name="_ReportTabs" model="@("Overview")" />
+
+    <div class="rpt-card hm-card">
+        <div class="rpt-card-header">
+            <div>
+                <h5>Report Directory</h5>
+                <small>Select a report tab to view detailed records and export options.</small>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table rpt-table">
+                <thead>
+                    <tr>
+                        <th>Report</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th width="150">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="fw-semibold">Revenue Report</td>
+                        <td><span class="rpt-status rpt-success">Financial</span></td>
+                        <td>Paid transactions, revenue, tax, and service charge summary.</td>
+                        <td><a asp-action="Revenue" class="btn btn-sm btn-primary">Open</a></td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">Billing Report</td>
+                        <td><span class="rpt-status rpt-primary">Financial</span></td>
+                        <td>Billing transactions, payment method, and payment status.</td>
+                        <td><a asp-action="Billing" class="btn btn-sm btn-primary">Open</a></td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">Reservation Report</td>
+                        <td><span class="rpt-status rpt-warning">Operational</span></td>
+                        <td>Reservation records and booking status summary.</td>
+                        <td><a asp-action="Reservation" class="btn btn-sm btn-primary">Open</a></td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">Check-In Report</td>
+                        <td><span class="rpt-status rpt-primary">Operational</span></td>
+                        <td>Guest arrival and room check-in history.</td>
+                        <td><a asp-action="CheckIn" class="btn btn-sm btn-primary">Open</a></td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">Check-Out Report</td>
+                        <td><span class="rpt-status rpt-danger">Operational</span></td>
+                        <td>Guest checkout history and late checkout fees.</td>
+                        <td><a asp-action="CheckOut" class="btn btn-sm btn-primary">Open</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,302 @@
+﻿@model HotelManagementERP.ViewModel.CheckIn.CheckInDashboardViewModel
+
+@{
+    ViewData["Title"] = "Check In Management";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var selectedType = ViewBag.Type as string ?? "All";
+    var canViewCheckedInBy = User.IsInRole("SuperAdmin") || User.IsInRole("Admin") || User.IsInRole("Manager");
+    var tableColspan = canViewCheckedInBy ? 9 : 8;
+}
+
+<div class="cin-page">
+    <div class="cin-toolbar">
+        <div>
+            <h2>Check-In Management</h2>
+            <p>Manage active stays, walk-ins, reservation arrivals, and room occupancy.</p>
+        </div>
+
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Walk-In Check In
+        </a>
+    </div>
+
+    <div class="cin-kpi-row">
+        <div class="cin-kpi-card">
+            <div class="cin-kpi-left">
+                <div class="cin-kpi-icon hm-gold">
+                    <i class="bi bi-door-open"></i>
+                </div>
+                <div>
+                    <span class="cin-kpi-title">Total Checked In</span>
+                    <small class="cin-kpi-sub">Current active stays</small>
+                </div>
+            </div>
+            <div class="cin-kpi-value">@Model.TotalCheckedIn</div>
+        </div>
+
+        <div class="cin-kpi-card">
+            <div class="cin-kpi-left">
+                <div class="cin-kpi-icon hm-green">
+                    <i class="bi bi-calendar-check"></i>
+                </div>
+                <div>
+                    <span class="cin-kpi-title">Today’s Check-Ins</span>
+                    <small class="cin-kpi-sub">Guests checked in today</small>
+                </div>
+            </div>
+            <div class="cin-kpi-value">@Model.TodayCheckIns</div>
+        </div>
+
+        <div class="cin-kpi-card">
+            <div class="cin-kpi-left">
+                <div class="cin-kpi-icon hm-brown">
+                    <i class="bi bi-person-walking"></i>
+                </div>
+                <div>
+                    <span class="cin-kpi-title">Walk-In Guests</span>
+                    <small class="cin-kpi-sub">Direct front desk stays</small>
+                </div>
+            </div>
+            <div class="cin-kpi-value">@Model.WalkInGuests</div>
+        </div>
+
+        <div class="cin-kpi-card">
+            <div class="cin-kpi-left">
+                <div class="cin-kpi-icon hm-red">
+                    <i class="bi bi-calendar2-check"></i>
+                </div>
+                <div>
+                    <span class="cin-kpi-title">Reservation Guests</span>
+                    <small class="cin-kpi-sub">Checked in from bookings</small>
+                </div>
+            </div>
+            <div class="cin-kpi-value">@Model.ReservationGuests</div>
+        </div>
+    </div>
+
+    <div class="cin-card">
+        <div class="cin-card-header">
+            <div>
+                <h5>Check-In Filters</h5>
+                <small>Search active stays by guest, room, or check-in type.</small>
+            </div>
+        </div>
+
+        <form method="get">
+            <div class="cin-filter-grid">
+                <div>
+                    <label class="form-label">Search</label>
+                    <input name="searchTerm"
+                           value="@ViewBag.SearchTerm"
+                           class="form-control"
+                           placeholder="Guest name or room number..." />
+                </div>
+
+                <div>
+                    <label class="form-label">Type</label>
+                    <select name="type" class="form-select">
+                        <option value="All" selected="@(selectedType == "All")">All</option>
+                        <option value="WalkIn" selected="@(selectedType == "WalkIn")">Walk-In</option>
+                        <option value="Reservation" selected="@(selectedType == "Reservation")">Reservation</option>
+                    </select>
+                </div>
+
+                <div>
+                    <button class="btn btn-primary">
+                        <i class="bi bi-search me-1"></i>Search
+                    </button>
+                </div>
+
+                <div>
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-clockwise me-1"></i>Reset
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="cin-card hm-card">
+        <div class="cin-card-header">
+            <div>
+                <h5>Active Check-Ins</h5>
+                <small>@Model.CheckIns.Count active check-in record(s) found.</small>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table cin-table js-paged-table" data-page-size="8">
+                <thead>
+                    <tr>
+                        <th>Guest</th>
+                        <th>Room</th>
+                        <th>Type</th>
+                        <th>Check In</th>
+                        <th>Expected Out</th>
+                        <th>Remaining</th>
+                        <th>Status</th>
+                        <th class="cin-action-cell">Action</th>
+
+                        @if (canViewCheckedInBy)
+                        {
+                            <th>Checked In By</th>
+                        }
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.CheckIns.Any())
+                    {
+                        foreach (var item in Model.CheckIns)
+                        {
+                            <tr data-row>
+                                <td class="fw-semibold">@item.GuestName</td>
+                                <td>@item.RoomNumber</td>
+                                <td>
+                                    <span class="@StatusTextClass(item.CheckInType)">
+                                        @(item.CheckInType == "WalkIn" ? "Walk-In" : "Reservation")
+                                    </span>
+                                </td>
+                                <td>
+                                    @item.CheckInDate.ToString("MMM dd, yyyy")
+                                    <br />
+                                    <small class="text-muted">@item.CheckInDate.ToString("hh:mm tt")</small>
+                                </td>
+                                <td>
+                                    @item.ExpectedCheckOutDate.ToString("MMM dd, yyyy")
+                                    <br />
+                                    <small class="text-muted">@item.ExpectedCheckOutDate.ToString("hh:mm tt")</small>
+                                </td>
+                                <td>@item.RemainingTime</td>
+                                <td>
+                                    <span class="@StatusTextClass(item.Status)">
+                                        @(item.Status == "CheckedIn" ? "Checked In" : item.Status)
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="cin-actions">
+                                        <a asp-action="Details"
+                                           asp-route-id="@item.Id"
+                                           class="btn btn-sm btn-outline-info cin-btn-icon"
+                                           title="Details">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+
+                                        @if (item.Status == "CheckedIn")
+                                        {
+                                            <a asp-controller="Checkout"
+                                               asp-action="Create"
+                                               asp-route-checkInId="@item.Id"
+                                               class="btn btn-sm btn-warning js-checkout-confirm"
+                                               data-room-number="@item.RoomNumber"
+                                               data-guest-name="@item.GuestName">
+                                                <i class="bi bi-box-arrow-right me-1"></i>Check Out
+                                            </a>
+                                        }
+                                    </div>
+                                </td>
+
+                                @if (canViewCheckedInBy)
+                                {
+                                    <td>@(item.CreatedBy ?? "-")</td>
+                                }
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="@tableColspan" class="text-center text-muted py-4">
+                                No active check-ins found.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="dashboard-pager" data-dashboard-pager></div>
+    </div>
+</div>
+
+@functions {
+    private static string StatusTextClass(string status)
+    {
+        status = status?.ToLower() ?? "";
+
+        if (status.Contains("checked") || status.Contains("reservation"))
+            return "cin-status cin-success";
+
+        if (status.Contains("walk"))
+            return "cin-status cin-primary";
+
+        if (status.Contains("pending") || status.Contains("due"))
+            return "cin-status cin-warning";
+
+        if (status.Contains("cancel") || status.Contains("failed"))
+            return "cin-status cin-danger";
+
+        return "cin-status cin-muted";
+    }
+}
+@section Scripts {
+    @if (TempData["Success"] != null)
+    {
+        <script>
+            Swal.fire({
+                icon: "success",
+                title: "Success",
+                text: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Success"]))
+            });
+        </script>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <script>
+            Swal.fire({
+                icon: "error",
+                title: "Error",
+                text: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Error"]))
+            });
+        </script>
+    }
+
+    @if (TempData["Info"] != null)
+    {
+        <script>
+            Swal.fire({
+                icon: "info",
+                title: "Notice",
+                text: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Info"]))
+            });
+        </script>
+    }
+
+    <script>
+        document.querySelectorAll(".js-checkout-confirm").forEach(button => {
+            button.addEventListener("click", function (e) {
+                e.preventDefault();
+
+                const url = this.href;
+                const roomNumber = this.dataset.roomNumber || "this room";
+                const guestName = this.dataset.guestName || "this guest";
+
+                Swal.fire({
+                    title: "Confirm Checkout?",
+                    text: `Are you sure you want to check out Room ${roomNumber} for ${guestName}?`,
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes, Proceed",
+                    cancelButtonText: "Cancel",
+                    confirmButtonColor: "#C9A56B",
+                    cancelButtonColor: "#6c757d"
+                }).then(result => {
+                    if (result.isConfirmed) {
+                        window.location.href = url;
+                    }
+                });
+            });
+        });
+    </script>
+}

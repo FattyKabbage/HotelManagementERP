@@ -1,0 +1,80 @@
+﻿@model HotelManagementERP.ViewModel.Reservation.ReservationViewModel
+@{
+    ViewData["Title"] = "Reservation Details";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="rsv-page">
+    <div class="rsv-toolbar">
+        <div>
+            <h2>Reservation Details</h2>
+            <p>View the complete reservation summary before guest check-in.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back
+        </a>
+    </div>
+
+    <div class="rsv-card">
+        <div class="rsv-card-header">
+            <div>
+                <h5>Reservation Summary</h5>
+                <small>Guest, room, stay dates, status, and billing amount.</small>
+            </div>
+            <span class="@StatusTextClass(Model.Status)">@Model.Status</span>
+        </div>
+
+        <div class="rsv-info-grid">
+            <div class="rsv-info-item">
+                <small>Reservation Number</small>
+                <strong>@Model.ReservationNumber</strong>
+            </div>
+
+            <div class="rsv-info-item">
+                <small>Guest</small>
+                <strong>@Model.GuestName</strong>
+            </div>
+
+            <div class="rsv-info-item">
+                <small>Room</small>
+                <strong>Room @Model.RoomNumber</strong>
+            </div>
+
+            <div class="rsv-info-item">
+                <small>Status</small>
+                <strong class="@StatusTextClass(Model.Status)">@Model.Status</strong>
+            </div>
+
+            <div class="rsv-info-item">
+                <small>Check In</small>
+                <strong>@Model.CheckInDate.ToString("MMM dd, yyyy")</strong>
+            </div>
+
+            <div class="rsv-info-item">
+                <small>Check Out</small>
+                <strong>@Model.CheckOutDate.ToString("MMM dd, yyyy")</strong>
+            </div>
+
+            <div class="rsv-info-item">
+                <small>Total Amount</small>
+                <strong>₱@Model.TotalAmount.ToString("N2")</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="rsv-form-actions">
+        <a asp-action="Index" class="btn btn-outline-secondary">Back to Reservations</a>
+    </div>
+</div>
+
+@functions {
+    private static string StatusTextClass(string status)
+    {
+        status = status?.ToLower() ?? "";
+        if (status.Contains("paid") || status.Contains("confirmed") || status.Contains("checked")) return "rsv-status rsv-success";
+        if (status.Contains("pending") || status.Contains("awaiting")) return "rsv-status rsv-warning";
+        if (status.Contains("cancel") || status.Contains("unpaid") || status.Contains("failed")) return "rsv-status rsv-danger";
+        if (status.Contains("reserved")) return "rsv-status rsv-primary";
+        return "rsv-status rsv-muted";
+    }
+}
