@@ -162,8 +162,21 @@
             <strong>@Model.Currency @Model.ServiceChargeAmount.ToString("N2")</strong>
         </div>
 
+        <div class="bil-charge-row">
+            <span>Gross Total</span>
+            <strong>@Model.Currency @Model.GrossTotal.ToString("N2")</strong>
+        </div>
+
+        @if (Model.DownPayment > 0)
+        {
+            <div class="bil-charge-row">
+                <span>Less: Paid Downpayment</span>
+                <strong>- @Model.Currency @Model.DownPayment.ToString("N2")</strong>
+            </div>
+        }
+
         <div class="bil-charge-row bil-charge-total">
-            <span>Grand Total</span>
+            <span>Balance Due</span>
             <strong>@Model.Currency @Model.GrandTotal.ToString("N2")</strong>
         </div>
     </div>

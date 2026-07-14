@@ -147,11 +147,15 @@
                                 <td>@item.CheckInDate.ToString("MMM dd, yyyy")</td>
                                 <td>@item.ExpectedCheckOutDate.ToString("MMM dd, yyyy hh:mm tt")</td>
                                 <td><span class="@CheckoutTimeClass(item.IsOverdue, item.IsDueToday)">@item.RemainingTime</span></td>
-                                <td><span class="@CheckoutTimeClass(item.IsOverdue, item.IsDueToday)">@CheckoutStatusText(item.IsOverdue, item.IsDueToday)</span></td>
+                                <td>
+                                    <span class="@CheckoutStatusClass(item.Status, item.IsOverdue, item.IsDueToday)">
+                                        @CheckoutStatusText(item.Status, item.IsOverdue, item.IsDueToday)
+                                    </span>
+                                </td>
                                 <td>
                                     <div class="cko-actions">
                                         <a asp-action="Details"
-                                           asp-route-id="@item.CheckInId"
+                                           asp-route-id="@item.Id"
                                            class="btn btn-sm btn-outline-info cko-btn-icon"
                                            title="Details">
                                             <i class="bi bi-eye"></i>
@@ -182,11 +186,30 @@
 </div>
 
 @functions {
-    private static string CheckoutStatusText(bool isOverdue, bool isDueToday)
+    private static string CheckoutStatusText(string status, bool isOverdue, bool isDueToday)
     {
-        if (isOverdue) return "Overdue";
-        if (isDueToday) return "Due Today";
-        return "Upcoming";
+        return status switch
+        {
+            "ReadyForBilling" => "Ready For Billing",
+            "Pending" => "Pending Assignment",
+            "Housekeeping" => "Housekeeping",
+            "WaitingInspection" => "Waiting Inspection",
+            _ => isOverdue ? "Overdue" : isDueToday ? "Due Today" : "Upcoming"
+        };
+    }
+
+    private static string CheckoutStatusClass(string status, bool isOverdue, bool isDueToday)
+    {
+        return status switch
+        {
+            "ReadyForBilling" => "cko-status cko-success",
+            "Pending" => "cko-status cko-warning",
+            "Housekeeping" => "cko-status cko-primary",
+            "WaitingInspection" => "cko-status cko-warning",
+            _ => isOverdue ? "cko-status cko-danger" :
+                 isDueToday ? "cko-status cko-warning" :
+                 "cko-status cko-success"
+        };
     }
 
     private static string CheckoutTimeClass(bool isOverdue, bool isDueToday)

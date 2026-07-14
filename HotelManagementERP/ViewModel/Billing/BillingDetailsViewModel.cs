@@ -69,5 +69,9 @@ namespace HotelManagementERP.ViewModel.Billing
         public DateTime? PaymentDate { get; set; }
 
         public string? ReservationNumber { get; set; }
+        public decimal GrossTotal { get; set; }
+        public decimal DownPayment { get; set; }
+        public decimal BalanceDue => GrandTotal;
+
     }
 }

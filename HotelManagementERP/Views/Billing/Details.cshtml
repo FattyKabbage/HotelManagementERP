@@ -124,7 +124,7 @@
                         </div>
 
                         <div class="bil-form-field">
-                            <label class="form-label">Grand Total</label>
+                            <label class="form-label">Balance Due</label>
                             <input id="GrandTotal"
                                    class="form-control fw-bold bil-money-readonly"
                                    value="@Model.GrandTotal.ToString("N2")"
@@ -183,7 +183,6 @@
                         <span>Other Charges</span>
                         <strong>₱@Model.OtherCharges.ToString("N2")</strong>
                     </div>
-
                     <div class="bil-charge-row">
                         <span>Subtotal</span>
                         <strong>₱@Model.SubTotal.ToString("N2")</strong>
@@ -199,8 +198,21 @@
                         <strong>₱@Model.ServiceChargeAmount.ToString("N2")</strong>
                     </div>
 
+                    <div class="bil-charge-row">
+                        <span>Gross Total</span>
+                        <strong>₱@Model.GrossTotal.ToString("N2")</strong>
+                    </div>
+
+                    @if (Model.DownPayment > 0)
+                    {
+                        <div class="bil-charge-row">
+                            <span>Less: Paid Downpayment</span>
+                            <strong>- ₱@Model.DownPayment.ToString("N2")</strong>
+                        </div>
+                    }
+
                     <div class="bil-charge-row bil-charge-total">
-                        <span>Grand Total</span>
+                        <span>Balance Due</span>
                         <strong>₱@Model.GrandTotal.ToString("N2")</strong>
                     </div>
                 </div>

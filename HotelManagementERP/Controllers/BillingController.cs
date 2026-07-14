@@ -1,7 +1,6 @@
 ﻿using HotelManagementERP.Data;
 using HotelManagementERP.Models.Billing;
 using HotelManagementERP.Models.Checkout;
-using HotelManagementERP.Services.Export;
 using HotelManagementERP.Services.Realtime;
 using HotelManagementERP.ViewModel.Billing;
 using Microsoft.AspNetCore.Authorization;
@@ -18,8 +17,8 @@ namespace HotelManagementERP.Controllers
         private readonly IRealtimeNotifier _realtimeNotifier;
 
         public BillingController(
-         ApplicationDbContext context,
-         IRealtimeNotifier realtimeNotifier)
+            ApplicationDbContext context,
+            IRealtimeNotifier realtimeNotifier)
         {
             _context = context;
             _realtimeNotifier = realtimeNotifier;
@@ -42,14 +41,17 @@ namespace HotelManagementERP.Controllers
 
             if (!string.IsNullOrWhiteSpace(searchTerm))
             {
+                var search = searchTerm.Trim();
+
                 query = query.Where(x =>
-                    x.Checkout!.Guest!.FirstName.Contains(searchTerm) ||
-                    x.Checkout.Guest.LastName.Contains(searchTerm) ||
-                    x.Checkout.Room!.RoomNumber.Contains(searchTerm));
+                    x.Checkout!.Guest!.FirstName.Contains(search) ||
+                    x.Checkout.Guest.LastName.Contains(search) ||
+                    x.Checkout.Room!.RoomNumber.Contains(search));
             }
 
             var billings = await query
-                .OrderByDescending(x => x.CreatedDate)
+                .OrderBy(x => x.CreatedDate)
+                .ThenBy(x => x.Id)
                 .ToListAsync();
 
             var model = new BillingDashboardViewModel
@@ -68,10 +70,14 @@ namespace HotelManagementERP.Controllers
                 PendingPayments = billings.Count,
 
                 PaidToday = await _context.Billings.AsNoTracking()
-                    .CountAsync(x => x.PaymentDate.HasValue && x.PaymentDate.Value.Date == DateTime.Today),
+                    .CountAsync(x =>
+                        x.PaymentDate.HasValue &&
+                        x.PaymentDate.Value.Date == DateTime.Today),
 
                 TotalSalesToday = await _context.Billings.AsNoTracking()
-                    .Where(x => x.PaymentDate.HasValue && x.PaymentDate.Value.Date == DateTime.Today)
+                    .Where(x =>
+                        x.PaymentDate.HasValue &&
+                        x.PaymentDate.Value.Date == DateTime.Today)
                     .SumAsync(x => (decimal?)x.TotalAmount) ?? 0,
 
                 CompletedTransactions = await _context.Billings.AsNoTracking()
@@ -83,7 +89,6 @@ namespace HotelManagementERP.Controllers
             return View(model);
         }
 
-        //create
         [HttpGet]
         public async Task<IActionResult> Create(int checkoutId)
         {
@@ -101,17 +106,26 @@ namespace HotelManagementERP.Controllers
                 return RedirectToAction("Details", "Checkout", new { id = checkout.Id });
             }
 
-            checkout.TotalCharge = checkout.RoomCharge +
-                                   checkout.LateCheckoutFee +
-                                   checkout.DamageCharges +
-                                   checkout.OtherCharges;
+            RecalculateCheckoutCharges(checkout);
+
+            var bill = await CalculateBill(checkout);
 
             var existing = await _context.Billings
                 .FirstOrDefaultAsync(x => x.CheckoutId == checkoutId);
 
             if (existing != null)
             {
+                existing.SubTotal = bill.SubTotal;
+                existing.TaxRate = bill.TaxRate;
+                existing.TaxAmount = bill.TaxAmount;
+                existing.ServiceChargeRate = bill.ServiceRate;
+                existing.ServiceChargeAmount = bill.ServiceAmount;
+                existing.TotalAmount = bill.GrandTotal;
+                existing.UpdatedDate = DateTime.Now;
+                existing.UpdatedBy = User.Identity?.Name;
+
                 checkout.Status = "Billing";
+                checkout.PaymentStatus = "Pending";
                 checkout.UpdatedDate = DateTime.Now;
                 checkout.UpdatedBy = User.Identity?.Name;
 
@@ -119,8 +133,6 @@ namespace HotelManagementERP.Controllers
 
                 return RedirectToAction(nameof(Details), new { id = checkout.Id });
             }
-
-            var bill = await CalculateBill(checkout);
 
             var billing = new Billing
             {
@@ -168,6 +180,8 @@ namespace HotelManagementERP.Controllers
 
             var settings = await _context.HotelSettings.FirstAsync();
 
+            RecalculateCheckoutCharges(checkout);
+
             var bill = await CalculateBill(checkout);
 
             var billing = await _context.Billings
@@ -194,8 +208,22 @@ namespace HotelManagementERP.Controllers
                 };
 
                 _context.Billings.Add(billing);
-                await _context.SaveChangesAsync();
             }
+            else if (billing.PaymentStatus == "Pending")
+            {
+                billing.SubTotal = bill.SubTotal;
+                billing.TaxRate = bill.TaxRate;
+                billing.TaxAmount = bill.TaxAmount;
+                billing.ServiceChargeRate = bill.ServiceRate;
+                billing.ServiceChargeAmount = bill.ServiceAmount;
+                billing.TotalAmount = bill.GrandTotal;
+                billing.UpdatedDate = DateTime.Now;
+                billing.UpdatedBy = User.Identity?.Name;
+            }
+
+            await _context.SaveChangesAsync();
+
+            var reservationNumber = await GetReservationNumber(checkout);
 
             var model = new BillingDetailsViewModel
             {
@@ -204,20 +232,28 @@ namespace HotelManagementERP.Controllers
                 CheckInId = checkout.CheckInId,
                 GuestId = checkout.GuestId,
                 RoomId = checkout.RoomId,
+                ReservationNumber = reservationNumber,
+
                 GuestName = $"{checkout.Guest!.FirstName} {checkout.Guest.LastName}",
                 RoomNumber = checkout.Room!.RoomNumber,
+
                 CheckInDate = checkout.CheckInDate,
                 CheckOutDate = checkout.ActualCheckOutDate,
+
                 RoomCharge = checkout.RoomCharge,
                 LateCheckoutFee = checkout.LateCheckoutFee,
                 DamageCharges = checkout.DamageCharges,
                 OtherCharges = checkout.OtherCharges,
+
                 SubTotal = billing.SubTotal,
                 TaxRate = billing.TaxRate,
                 TaxAmount = billing.TaxAmount,
                 ServiceChargeRate = billing.ServiceChargeRate,
                 ServiceChargeAmount = billing.ServiceChargeAmount,
+                GrossTotal = bill.GrossTotal,
+                DownPayment = bill.DownPayment,
                 GrandTotal = billing.TotalAmount,
+
                 Currency = settings.Currency,
                 PaymentMethod = billing.PaymentMethod,
                 PaymentStatus = billing.PaymentStatus,
@@ -231,15 +267,15 @@ namespace HotelManagementERP.Controllers
 
             return View(model);
         }
-        //pimint
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ReceivePayment(
-         int CheckoutId,
-         string PaymentMethod,
-         decimal AmountReceived,
-         string? ReferenceNumber,
-         string? Remarks)
+            int CheckoutId,
+            string PaymentMethod,
+            decimal AmountReceived,
+            string? ReferenceNumber,
+            string? Remarks)
         {
             var checkout = await _context.Checkouts
                 .Include(x => x.Guest)
@@ -281,16 +317,13 @@ namespace HotelManagementERP.Controllers
                 return RedirectToAction(nameof(Details), new { id = checkout.Id });
             }
 
-            checkout.TotalCharge = checkout.RoomCharge +
-                                   checkout.LateCheckoutFee +
-                                   checkout.DamageCharges +
-                                   checkout.OtherCharges;
+            RecalculateCheckoutCharges(checkout);
 
             var bill = await CalculateBill(checkout);
 
             if (AmountReceived < bill.GrandTotal)
             {
-                TempData["Error"] = $"Insufficient payment. Amount received is ₱{AmountReceived:N2}, but grand total is ₱{bill.GrandTotal:N2}.";
+                TempData["Error"] = $"Insufficient payment. Amount received is ₱{AmountReceived:N2}, but balance due is ₱{bill.GrandTotal:N2}.";
                 return RedirectToAction(nameof(Details), new { id = checkout.Id });
             }
 
@@ -348,6 +381,12 @@ namespace HotelManagementERP.Controllers
 
             var settings = await _context.HotelSettings.FirstAsync();
 
+            var downPayment = await GetReservationDownPayment(billing.Checkout!);
+            var grossTotal = billing.SubTotal +
+                             billing.TaxAmount +
+                             billing.ServiceChargeAmount;
+            var reservationNumber = await GetReservationNumber(billing.Checkout!);
+
             var model = new BillingDetailsViewModel
             {
                 BillingId = billing.Id,
@@ -355,20 +394,28 @@ namespace HotelManagementERP.Controllers
                 CheckInId = billing.Checkout!.CheckInId,
                 GuestId = billing.Checkout.GuestId,
                 RoomId = billing.Checkout.RoomId,
+                ReservationNumber = reservationNumber,
+
                 GuestName = $"{billing.Checkout.Guest!.FirstName} {billing.Checkout.Guest.LastName}",
                 RoomNumber = billing.Checkout.Room!.RoomNumber,
+
                 CheckInDate = billing.Checkout.CheckInDate,
                 CheckOutDate = billing.Checkout.ActualCheckOutDate,
+
                 RoomCharge = billing.Checkout.RoomCharge,
                 LateCheckoutFee = billing.Checkout.LateCheckoutFee,
                 DamageCharges = billing.Checkout.DamageCharges,
                 OtherCharges = billing.Checkout.OtherCharges,
+
                 SubTotal = billing.SubTotal,
                 TaxRate = billing.TaxRate,
                 TaxAmount = billing.TaxAmount,
                 ServiceChargeRate = billing.ServiceChargeRate,
                 ServiceChargeAmount = billing.ServiceChargeAmount,
+                GrossTotal = grossTotal,
+                DownPayment = downPayment,
                 GrandTotal = billing.TotalAmount,
+
                 Currency = settings.Currency,
                 PaymentMethod = billing.PaymentMethod,
                 PaymentStatus = billing.PaymentStatus,
@@ -394,7 +441,35 @@ namespace HotelManagementERP.Controllers
             return $"r-{year}-{count:D6}";
         }
 
-        private async Task<(decimal SubTotal, decimal TaxRate, decimal TaxAmount, decimal ServiceRate, decimal ServiceAmount, decimal GrandTotal)> CalculateBill(Checkout checkout)
+        private void RecalculateCheckoutCharges(Checkout checkout)
+        {
+            checkout.RoomCharge = CalculateRoomCharge(checkout);
+
+            checkout.TotalCharge = checkout.RoomCharge +
+                                   checkout.LateCheckoutFee +
+                                   checkout.DamageCharges +
+                                   checkout.OtherCharges;
+        }
+
+        private static decimal CalculateRoomCharge(Checkout checkout)
+        {
+            var nightlyRate = checkout.Room?.Price ?? checkout.RoomCharge;
+
+            var nights = CalculateStayNights(
+                checkout.CheckInDate,
+                checkout.ExpectedCheckOutDate);
+
+            return nightlyRate * nights;
+        }
+
+        private static int CalculateStayNights(DateTime checkInDate, DateTime expectedCheckOutDate)
+        {
+            var nights = (expectedCheckOutDate.Date - checkInDate.Date).Days;
+
+            return nights <= 0 ? 1 : nights;
+        }
+
+        private async Task<(decimal SubTotal, decimal TaxRate, decimal TaxAmount, decimal ServiceRate, decimal ServiceAmount, decimal DownPayment, decimal GrossTotal, decimal GrandTotal)> CalculateBill(Checkout checkout)
         {
             var settings = await _context.HotelSettings.FirstAsync();
 
@@ -405,7 +480,12 @@ namespace HotelManagementERP.Controllers
 
             var taxAmount = subtotal * (settings.TaxRate / 100);
             var serviceAmount = subtotal * (settings.ServiceCharge / 100);
-            var total = subtotal + taxAmount + serviceAmount;
+            var grossTotal = subtotal + taxAmount + serviceAmount;
+            var downPayment = await GetReservationDownPayment(checkout);
+            var grandTotal = grossTotal - downPayment;
+
+            if (grandTotal < 0)
+                grandTotal = 0;
 
             return (
                 subtotal,
@@ -413,8 +493,40 @@ namespace HotelManagementERP.Controllers
                 taxAmount,
                 settings.ServiceCharge,
                 serviceAmount,
-                total
+                downPayment,
+                grossTotal,
+                grandTotal
             );
+        }
+
+        private async Task<decimal> GetReservationDownPayment(Checkout checkout)
+        {
+            if (!checkout.ReservationId.HasValue)
+                return 0;
+
+            var downPayment = await _context.Reservations
+                .AsNoTracking()
+                .Where(x =>
+                    x.Id == checkout.ReservationId.Value &&
+                    x.PaymentStatus == "Paid")
+                .Select(x => (decimal?)x.DownPayment)
+                .FirstOrDefaultAsync();
+
+            return downPayment.HasValue && downPayment.Value > 0
+                ? downPayment.Value
+                : 0;
+        }
+
+        private async Task<string?> GetReservationNumber(Checkout checkout)
+        {
+            if (!checkout.ReservationId.HasValue)
+                return null;
+
+            return await _context.Reservations
+                .AsNoTracking()
+                .Where(x => x.Id == checkout.ReservationId.Value)
+                .Select(x => x.ReservationNumber)
+                .FirstOrDefaultAsync();
         }
 
         private List<SelectListItem> GetPaymentMethods()

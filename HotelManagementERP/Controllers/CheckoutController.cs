@@ -33,41 +33,74 @@ namespace HotelManagementERP.Controllers
         [HttpGet]
         public async Task<IActionResult> Index(string searchTerm = "", string filter = "All")
         {
+            var now = DateTime.Now;
+            var today = DateTime.Today;
+
             var query = _context.Checkouts
                 .Include(x => x.Guest)
                 .Include(x => x.Room)
+                .Where(x =>
+                    x.Status != "Billing" &&
+                    x.Status != "Completed" &&
+                    x.PaymentStatus != "Paid")
                 .AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(searchTerm))
             {
+                var search = searchTerm.Trim();
+
                 query = query.Where(x =>
-                    x.Guest!.FirstName.Contains(searchTerm) ||
-                    x.Guest.LastName.Contains(searchTerm) ||
-                    x.Room!.RoomNumber.Contains(searchTerm));
+                    x.Guest!.FirstName.Contains(search) ||
+                    x.Guest.LastName.Contains(search) ||
+                    x.Room!.RoomNumber.Contains(search));
             }
 
             switch (filter)
             {
                 case "Today":
-                    query = query.Where(x => x.ExpectedCheckOutDate.Date == DateTime.Today);
+                    query = query.Where(x => x.ExpectedCheckOutDate.Date == today);
                     break;
 
                 case "Overdue":
-                    query = query.Where(x => x.ExpectedCheckOutDate < DateTime.Now);
+                    query = query.Where(x => x.ExpectedCheckOutDate < now);
                     break;
 
                 case "Future":
-                    query = query.Where(x => x.ExpectedCheckOutDate.Date > DateTime.Today);
+                    query = query.Where(x => x.ExpectedCheckOutDate.Date > today);
+                    break;
+
+                case "ReadyForBilling":
+                    query = query.Where(x => x.Status == "ReadyForBilling");
+                    break;
+
+                case "Pending":
+                    query = query.Where(x => x.Status == "Pending");
+                    break;
+
+                case "Housekeeping":
+                    query = query.Where(x =>
+                        x.Status == "Housekeeping" ||
+                        x.Status == "WaitingInspection");
                     break;
             }
 
-            query = query.Where(x =>
-                x.Status != "Billing" &&
-                x.Status != "Completed");
-
             var checkouts = await query
-                .OrderBy(x => x.ExpectedCheckOutDate)
+                .OrderBy(x =>
+                    x.Status == "ReadyForBilling" ? 0 :
+                    x.Status == "Pending" ||
+                    x.Status == "Housekeeping" ||
+                    x.Status == "WaitingInspection" ? 1 :
+                    x.ExpectedCheckOutDate >= now ? 2 : 3)
+                .ThenBy(x => x.ExpectedCheckOutDate)
+                .ThenBy(x => x.CreatedDate)
                 .ToListAsync();
+
+            var dashboardQuery = _context.Checkouts
+                .AsNoTracking()
+                .Where(x =>
+                    x.Status != "Billing" &&
+                    x.Status != "Completed" &&
+                    x.PaymentStatus != "Paid");
 
             var model = new CheckoutDashboardViewModel
             {
@@ -81,15 +114,15 @@ namespace HotelManagementERP.Controllers
                     CheckInDate = x.CheckInDate,
                     ExpectedCheckOutDate = x.ExpectedCheckOutDate,
                     RemainingTime = GetRemainingTime(x.ExpectedCheckOutDate),
-                    IsDueToday = x.ExpectedCheckOutDate.Date == DateTime.Today,
-                    IsOverdue = x.ExpectedCheckOutDate < DateTime.Now,
+                    IsDueToday = x.ExpectedCheckOutDate.Date == today,
+                    IsOverdue = x.ExpectedCheckOutDate < now,
                     Status = x.Status
                 }).ToList(),
 
-                TotalCheckedIn = checkouts.Count,
-                DueToday = checkouts.Count(x => x.ExpectedCheckOutDate.Date == DateTime.Today),
-                Overdue = checkouts.Count(x => x.ExpectedCheckOutDate < DateTime.Now),
-                FutureCheckout = checkouts.Count(x => x.ExpectedCheckOutDate.Date > DateTime.Today)
+                TotalCheckedIn = await dashboardQuery.CountAsync(),
+                DueToday = await dashboardQuery.CountAsync(x => x.ExpectedCheckOutDate.Date == today),
+                Overdue = await dashboardQuery.CountAsync(x => x.ExpectedCheckOutDate < now),
+                FutureCheckout = await dashboardQuery.CountAsync(x => x.ExpectedCheckOutDate.Date > today)
             };
 
             ViewBag.SearchTerm = searchTerm;
