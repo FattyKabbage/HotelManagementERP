@@ -1,0 +1,152 @@
+﻿@model HotelManagementERP.ViewModel.Account.ActivateAccountViewModel
+
+@{
+    Layout = "~/Views/Shared/_LoginLayout.cshtml";
+    ViewData["Title"] = "Activate Account";
+}
+
+<div class="login-shell">
+    <section class="login-showcase">
+        <div class="login-showcase-bg login-shape-one"></div>
+        <div class="login-showcase-bg login-shape-two"></div>
+
+        <div class="login-brand-block">
+            <img src="~/images/logo.png"
+                 class="login-showcase-logo"
+                 alt="Sojourn Hotel Logo" />
+
+            <div>
+                <span>SOJOURN ERP</span>
+                <h1>Hotel Operations Workspace</h1>
+            </div>
+        </div>
+
+        <div class="login-showcase-content">
+            <h2>Activate your staff account.</h2>
+
+            <p>
+                Create your own password to complete account activation and access the SOJOURN ERP workspace.
+            </p>
+        </div>
+
+        <div class="login-showcase-note">
+            <i class="bi bi-shield-check"></i>
+            <span>Secure staff account verification.</span>
+        </div>
+    </section>
+
+    <section class="login-panel">
+        <div class="login-card">
+            <div class="login-card-header">
+                <img src="~/images/logo.png"
+                     class="login-logo"
+                     alt="Sojourn Hotel Logo" />
+
+                <h2>Set Your Password</h2>
+
+                <p>
+                    Enter a secure password to activate your account.
+                </p>
+            </div>
+
+            <form asp-action="ActivateAccount"
+                  method="post"
+                  class="login-form">
+                @Html.AntiForgeryToken()
+
+                <input asp-for="UserId" type="hidden" />
+                <input asp-for="EmailToken" type="hidden" />
+                <input asp-for="PasswordToken" type="hidden" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger login-validation mb-3"></div>
+
+                <div class="login-field">
+                    <label asp-for="Password" class="form-label">
+                        New Password
+                    </label>
+
+                    <div class="login-input-shell login-password-shell">
+                        <i class="bi bi-lock"></i>
+
+                        <input asp-for="Password"
+                               type="password"
+                               class="form-control"
+                               id="PasswordInput"
+                               placeholder="Enter new password"
+                               autocomplete="new-password" />
+
+                        <button type="button"
+                                class="login-password-toggle"
+                                data-target="PasswordInput"
+                                aria-label="Show password">
+                            <i class="bi bi-eye-fill"></i>
+                        </button>
+                    </div>
+
+                    <span asp-validation-for="Password"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="login-field">
+                    <label asp-for="ConfirmPassword" class="form-label">
+                        Confirm Password
+                    </label>
+
+                    <div class="login-input-shell login-password-shell">
+                        <i class="bi bi-lock-fill"></i>
+
+                        <input asp-for="ConfirmPassword"
+                               type="password"
+                               class="form-control"
+                               id="ConfirmPasswordInput"
+                               placeholder="Confirm new password"
+                               autocomplete="new-password" />
+
+                        <button type="button"
+                                class="login-password-toggle"
+                                data-target="ConfirmPasswordInput"
+                                aria-label="Show password">
+                            <i class="bi bi-eye-fill"></i>
+                        </button>
+                    </div>
+
+                    <span asp-validation-for="ConfirmPassword"
+                          class="text-danger small"></span>
+                </div>
+
+                <button type="submit"
+                        class="btn login-submit">
+                    <i class="bi bi-shield-check"></i>
+                    Activate Account
+                </button>
+            </form>
+
+            <div class="login-card-footer">
+                <i class="bi bi-info-circle"></i>
+                <span>Password must be at least 8 characters.</span>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.querySelectorAll(".login-password-toggle").forEach(button => {
+            button.addEventListener("click", function () {
+                const input = document.getElementById(this.dataset.target);
+                const icon = this.querySelector("i");
+
+                if (!input || !icon) return;
+
+                const isHidden = input.type === "password";
+
+                input.type = isHidden ? "text" : "password";
+                icon.classList.toggle("bi-eye-fill", !isHidden);
+                icon.classList.toggle("bi-eye-slash-fill", isHidden);
+            });
+        });
+    </script>
+}

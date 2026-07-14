@@ -17,8 +17,9 @@ namespace HotelManagementERP.ViewModel.UserManagement
         [Display(Name = "Last Name")]
         public string LastName { get; set; } = "";
 
-        [Required]
-        [EmailAddress]
+        [Required(ErrorMessage = "Email address is required.")]
+        [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
+        [RegularExpression(@"^[a-zA-Z0-9._%+-]+@gmail\.com$", ErrorMessage = "Only Gmail addresses are allowed.")]
         public string Email { get; set; } = "";
 
         [Phone]
@@ -32,10 +33,6 @@ namespace HotelManagementERP.ViewModel.UserManagement
 
         [Required]
         public string Role { get; set; } = "";
-
-        [Required]
-        [DataType(DataType.Password)]
-        public string Password { get; set; } = "";
 
         public List<SelectListItem> Roles { get; set; } = new();
     }

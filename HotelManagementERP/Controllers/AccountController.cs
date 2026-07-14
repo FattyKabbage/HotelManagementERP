@@ -1,10 +1,12 @@
-﻿
-using HotelManagementERP.Models;
+﻿using HotelManagementERP.Models;
 using HotelManagementERP.Models.Identity;
+using HotelManagementERP.ViewModel.Account;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
+using System.Text;
 
 namespace HotelManagementERP.Controllers
 {
@@ -13,8 +15,10 @@ namespace HotelManagementERP.Controllers
     {
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly UserManager<ApplicationUser> _userManager;
-        public AccountController(SignInManager<ApplicationUser> signInManager,
-        UserManager<ApplicationUser> userManager)
+
+        public AccountController(
+            SignInManager<ApplicationUser> signInManager,
+            UserManager<ApplicationUser> userManager)
         {
             _signInManager = signInManager;
             _userManager = userManager;
@@ -24,9 +28,7 @@ namespace HotelManagementERP.Controllers
         public IActionResult Login()
         {
             if (User.Identity != null && User.Identity.IsAuthenticated)
-            {
                 return RedirectToAction("Index", "Dashboard");
-            }
 
             return View();
         }
@@ -38,26 +40,25 @@ namespace HotelManagementERP.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
-            ApplicationUser? user;
-
-            if (model.Login.Contains("@"))
-            {
-                user = await _userManager.FindByEmailAsync(model.Login);
-            }
-            else
-            {
-                user = await _userManager.FindByNameAsync(model.Login);
-            }
+            ApplicationUser? user = model.Login.Contains("@")
+                ? await _userManager.FindByEmailAsync(model.Login)
+                : await _userManager.FindByNameAsync(model.Login);
 
             if (user == null)
             {
-                ModelState.AddModelError("", "Invalid Username or Password.");
+                ModelState.AddModelError("", "Invalid username or password.");
                 return View(model);
             }
+
+            if (!user.EmailConfirmed)
+            {
+                ModelState.AddModelError("", "Please activate your account through the email link sent by the administrator.");
+                return View(model);
+            }
+
             if (!user.IsActive)
             {
                 ModelState.AddModelError("", "Your account has been deactivated.");
-
                 return View(model);
             }
 
@@ -79,9 +80,103 @@ namespace HotelManagementERP.Controllers
                 return RedirectToAction("Index", "Dashboard");
             }
 
-            ModelState.AddModelError("", "Invalid Username or Password.");
+            ModelState.AddModelError("", "Invalid username or password.");
 
             return View(model);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ActivateAccount(
+            string userId,
+            string emailToken,
+            string passwordToken)
+        {
+            if (string.IsNullOrWhiteSpace(userId) ||
+                string.IsNullOrWhiteSpace(emailToken) ||
+                string.IsNullOrWhiteSpace(passwordToken))
+            {
+                TempData["Error"] = "Invalid activation link.";
+                return RedirectToAction(nameof(Login));
+            }
+
+            var user = await _userManager.FindByIdAsync(userId);
+
+            if (user == null)
+            {
+                TempData["Error"] = "Account was not found.";
+                return RedirectToAction(nameof(Login));
+            }
+
+            if (user.EmailConfirmed && user.IsActive)
+            {
+                TempData["Success"] = "Your account is already activated. You may sign in.";
+                return RedirectToAction(nameof(Login));
+            }
+
+            var model = new ActivateAccountViewModel
+            {
+                UserId = userId,
+                EmailToken = emailToken,
+                PasswordToken = passwordToken
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ActivateAccount(ActivateAccountViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var user = await _userManager.FindByIdAsync(model.UserId);
+
+            if (user == null)
+            {
+                TempData["Error"] = "Account was not found.";
+                return RedirectToAction(nameof(Login));
+            }
+
+            var emailToken = DecodeToken(model.EmailToken);
+            var passwordToken = DecodeToken(model.PasswordToken);
+
+            if (!user.EmailConfirmed)
+            {
+                var confirmResult = await _userManager.ConfirmEmailAsync(user, emailToken);
+
+                if (!confirmResult.Succeeded)
+                {
+                    foreach (var error in confirmResult.Errors)
+                        ModelState.AddModelError("", error.Description);
+
+                    return View(model);
+                }
+            }
+
+            var resetResult = await _userManager.ResetPasswordAsync(
+                user,
+                passwordToken,
+                model.Password);
+
+            if (!resetResult.Succeeded)
+            {
+                foreach (var error in resetResult.Errors)
+                    ModelState.AddModelError("", error.Description);
+
+                return View(model);
+            }
+
+            user.IsActive = true;
+            user.IsOnDuty = false;
+            user.UpdatedDate = DateTime.Now;
+            user.UpdatedBy = "Account Activation";
+
+            await _userManager.UpdateAsync(user);
+
+            TempData["Success"] = "Your account has been activated successfully. You may now sign in.";
+
+            return RedirectToAction(nameof(Login));
         }
 
         [HttpPost]
@@ -106,6 +201,10 @@ namespace HotelManagementERP.Controllers
 
             return RedirectToAction("Login", "Account");
         }
+
+        private static string DecodeToken(string token)
+        {
+            return Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(token));
+        }
     }
 }
-

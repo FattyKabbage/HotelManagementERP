@@ -3,5 +3,6 @@
     public interface IEmailService
     {
         Task SendReservationConfirmation(int reservationId);
+        Task SendAccountActivation(string userId, string activationLink);
     }
 }
