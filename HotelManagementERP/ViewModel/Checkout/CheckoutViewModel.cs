@@ -3,6 +3,7 @@
     public class CheckoutViewModel
     {
         public int Id { get; set; }
+        public int CheckoutId { get; set; }
 
         public int CheckInId { get; set; }
 

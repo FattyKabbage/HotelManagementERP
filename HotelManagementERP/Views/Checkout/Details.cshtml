@@ -11,10 +11,11 @@
 <form id="assignHousekeeperForm"
       asp-controller="Checkout"
       asp-action="AssignHousekeeper"
+      asp-route-CheckoutId="@Model.CheckoutId"
       method="post">
     @Html.AntiForgeryToken()
 
-    <input asp-for="CheckoutId" type="hidden" />
+    <input type="hidden" name="CheckoutId" value="@Model.CheckoutId" />
     <input asp-for="CheckInId" type="hidden" />
     <input asp-for="GuestId" type="hidden" />
     <input asp-for="RoomId" type="hidden" />

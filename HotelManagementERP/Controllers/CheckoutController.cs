@@ -107,6 +107,7 @@ namespace HotelManagementERP.Controllers
                 Checkouts = checkouts.Select(x => new CheckoutViewModel
                 {
                     Id = x.Id,
+                    CheckoutId = x.Id,
                     CheckInId = x.CheckInId,
                     GuestName = $"{x.Guest!.FirstName} {x.Guest.LastName}",
                     RoomNumber = x.Room!.RoomNumber,
@@ -304,9 +305,10 @@ namespace HotelManagementERP.Controllers
 
             return View(model);
         }
+       
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> AssignHousekeeper(int CheckoutId, string AssignedHousekeeperId)
+        public async Task<IActionResult> AssignHousekeeper([FromForm] int CheckoutId, [FromForm] string AssignedHousekeeperId)
         {
             if (CheckoutId <= 0)
             {
