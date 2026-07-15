@@ -154,16 +154,32 @@
                                 </td>
                                 <td>
                                     <div class="cko-actions">
-                                       <a asp-action="Details"
-   asp-route-id="@item.CheckoutId"
-   class="btn btn-sm btn-outline-info cko-btn-icon"
-   title="Details">
+                                        <a asp-action="Details"
+                                           asp-route-id="@item.CheckoutId"
+                                           class="btn btn-sm btn-outline-info cko-btn-icon"
+                                           title="Details">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                                <td>
+                                    <small class="text-muted">
+                                        Id: @item.Id | CheckoutId: @item.CheckoutId | CheckInId: @item.CheckInId
+                                    </small>
+
+                                    <div class="cko-actions">
+                                        <a asp-action="Details"
+                                           asp-route-id="@item.CheckoutId"
+                                           class="btn btn-sm btn-outline-info cko-btn-icon"
+                                           title="Details">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
                                     </div>
                                 </td>
                             </tr>
                         }
                     }
-                    else
+                    else    
                     {
                         <tr>
                             <td colspan="8">
