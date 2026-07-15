@@ -8,7 +8,10 @@
     var hasAssignedHousekeeper = !string.IsNullOrWhiteSpace(Model.AssignedHousekeeperName);
 }
 
-<form id="assignHousekeeperForm" asp-action="AssignHousekeeper" method="post">
+<form id="assignHousekeeperForm"
+      asp-controller="Checkout"
+      asp-action="AssignHousekeeper"
+      method="post">
     @Html.AntiForgeryToken()
 
     <input asp-for="CheckoutId" type="hidden" />

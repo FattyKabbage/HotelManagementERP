@@ -1,4 +1,4 @@
-﻿using DocumentFormat.OpenXml.Office2021.DocumentTasks;
+﻿
 using HotelManagementERP.Data;
 using HotelManagementERP.Models.CheckIn;
 using HotelManagementERP.Models.Housekeeping;
@@ -304,13 +304,15 @@ namespace HotelManagementERP.Controllers
 
             return View(model);
         }
-
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AssignHousekeeper(int CheckoutId, string AssignedHousekeeperId)
         {
             if (CheckoutId <= 0)
-                return NotFound();
+            {
+                TempData["Error"] = "Invalid checkout record.";
+                return RedirectToAction(nameof(Index));
+            }
 
             if (string.IsNullOrWhiteSpace(AssignedHousekeeperId))
             {
@@ -318,11 +320,13 @@ namespace HotelManagementERP.Controllers
                 return RedirectToAction(nameof(Details), new { id = CheckoutId });
             }
 
-            var checkout = await _context.Checkouts
-                .FirstOrDefaultAsync(x => x.Id == CheckoutId);
+            var checkout = await _context.Checkouts.FirstOrDefaultAsync(x => x.Id == CheckoutId);
 
             if (checkout == null)
-                return NotFound();
+            {
+                TempData["Error"] = "Checkout record was not found.";
+                return RedirectToAction(nameof(Index));
+            }
 
             if (checkout.Status == "Billing" || checkout.Status == "Completed")
             {
@@ -336,12 +340,12 @@ namespace HotelManagementERP.Controllers
                 .FirstOrDefaultAsync(x => x.Id == checkout.CheckInId);
 
             if (checkIn == null)
-                return NotFound();
+            {
+                TempData["Error"] = "Linked check-in record was not found.";
+                return RedirectToAction(nameof(Index));
+            }
 
-            var existingCheckoutTask = await _context.HousekeepingTasks
-                .AnyAsync(x =>
-                    x.CheckoutId == checkout.Id &&
-                    x.Status != "Completed");
+            var existingCheckoutTask = await _context.HousekeepingTasks.AnyAsync(x => x.CheckoutId == checkout.Id && x.Status != "Completed");
 
             if (existingCheckoutTask)
             {
@@ -369,12 +373,9 @@ namespace HotelManagementERP.Controllers
                 return RedirectToAction(nameof(Details), new { id = CheckoutId });
             }
 
-            var existingHousekeeperTask = await _context.HousekeepingTasks
-                .AnyAsync(x =>
-                    x.AssignedHousekeeperId == housekeeper.Id &&
-                    (x.Status == "Pending" ||
-                     x.Status == "Inspection" ||
-                     x.Status == "Cleaning"));
+            var existingHousekeeperTask = await _context.HousekeepingTasks.AnyAsync(x =>
+                x.AssignedHousekeeperId == housekeeper.Id &&
+                (x.Status == "Pending" || x.Status == "Inspection" || x.Status == "Cleaning"));
 
             if (existingHousekeeperTask)
             {
@@ -415,22 +416,12 @@ namespace HotelManagementERP.Controllers
             }
 
             await _context.SaveChangesAsync();
-            //realtime 
-            await _realtimeNotifier.HousekeepingTaskUpdated(
-                housekeepingTask.Id,
-                housekeepingTask.Status);
 
-            await _realtimeNotifier.CheckoutStatusUpdated(
-                checkout.Id,
-                checkout.Status);
+            await _realtimeNotifier.HousekeepingTaskUpdated(housekeepingTask.Id, housekeepingTask.Status);
+            await _realtimeNotifier.CheckoutStatusUpdated(checkout.Id, checkout.Status);
 
             if (checkIn.Room != null)
-            {
-                await _realtimeNotifier.RoomStatusUpdated(
-                    checkIn.Room.Id,
-                    checkIn.Room.RoomNumber,
-                    checkIn.Room.Status);
-            }
+                await _realtimeNotifier.RoomStatusUpdated(checkIn.Room.Id, checkIn.Room.RoomNumber, checkIn.Room.Status);
 
             TempData["Success"] = "Housekeeper assigned successfully.";
 
