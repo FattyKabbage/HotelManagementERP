@@ -6,9 +6,11 @@ using HotelManagementERP.Services.Email;
 using HotelManagementERP.Services.Export;
 using HotelManagementERP.Services.Payment;
 using HotelManagementERP.Services.Realtime;
+using HotelManagementERP.Services.Security;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using System.Threading.RateLimiting;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -44,7 +46,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     options.SignIn.RequireConfirmedEmail = true;
 
     options.Lockout.AllowedForNewUsers = true;
-    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.MaxFailedAccessAttempts = 3;
     options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(3);
 
     options.User.RequireUniqueEmail = true;
@@ -60,6 +62,29 @@ builder.Services.ConfigureApplicationCookie(options =>
 
     options.SlidingExpiration = true;
 });
+//rate limit mwhwhehwehw
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    options.AddPolicy("ReservationStatusLimit", httpContext =>
+    {
+        var forwardedFor = httpContext.Request.Headers["X-Forwarded-For"].FirstOrDefault();
+
+        var clientIp = !string.IsNullOrWhiteSpace(forwardedFor)
+            ? forwardedFor.Split(',')[0].Trim()
+            : httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+        return RateLimitPartition.GetFixedWindowLimiter(clientIp, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 5,
+            Window = TimeSpan.FromMinutes(1),
+            QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+            QueueLimit = 0,
+            AutoReplenishment = true
+        });
+    });
+});
 
 //export shit
 builder.Services.AddScoped<IExportService, ExportService>();
@@ -74,6 +99,9 @@ builder.Services.Configure<EmailSettings>(
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IRealtimeNotifier, RealtimeNotifier>();
 
+builder.Services.Configure<TurnstileSettings>(builder.Configuration.GetSection("Turnstile"));
+builder.Services.AddScoped<ITurnstileService, TurnstileService>();
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
@@ -87,6 +115,7 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
+app.UseRateLimiter();
 
 app.UseAuthentication();
 

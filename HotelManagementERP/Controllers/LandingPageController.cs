@@ -1,26 +1,48 @@
-﻿    using HotelManagementERP.Data;
+﻿using HotelManagementERP.Data;
 using HotelManagementERP.Services.Payment;
 using HotelManagementERP.Services.Realtime;
-    using HotelManagementERP.ViewModel.LandingPage;
-    using Microsoft.AspNetCore.Mvc;
-    using Microsoft.EntityFrameworkCore;
+using HotelManagementERP.Services.Security;
+using HotelManagementERP.ViewModel.LandingPage;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
 
 namespace HotelManagementERP.Controllers
     {
         public class LandingPageController : Controller
         {
-            private readonly ApplicationDbContext _context;
-            private readonly IRealtimeNotifier _realtimeNotifier;
+        private readonly ApplicationDbContext _context;
+        private readonly IRealtimeNotifier _realtimeNotifier;
+        private readonly IConfiguration _configuration;
+        private readonly ITurnstileService _turnstileService;
 
         public LandingPageController(
-            ApplicationDbContext context,
-            IPaymentService paymentService,
-            IRealtimeNotifier realtimeNotifier)
+       ApplicationDbContext context,
+           IPaymentService paymentService,
+           IRealtimeNotifier realtimeNotifier,
+           IConfiguration configuration,
+           ITurnstileService turnstileService)
         {
             _context = context;
-            //_paymentService = paymentService;
             _realtimeNotifier = realtimeNotifier;
+            _configuration = configuration;
+            _turnstileService = turnstileService;
         }
+
+        //recaptcha
+        private void LoadTurnstileSiteKey()
+        {
+            ViewBag.TurnstileSiteKey = _configuration["Turnstile:SiteKey"];
+        }
+
+        private async Task<bool> ValidateTurnstileAsync()
+        {
+            var token = Request.Form["cf-turnstile-response"].FirstOrDefault();
+            var remoteIp = HttpContext.Connection.RemoteIpAddress?.ToString();
+
+            return await _turnstileService.VerifyAsync(token ?? "", remoteIp);
+        }
+
 
         // Home
         [HttpGet]
@@ -83,7 +105,8 @@ namespace HotelManagementERP.Controllers
             [HttpGet]
             public IActionResult Reservation()
             {
-                var model = new GuestReservationViewModel
+            LoadTurnstileSiteKey();
+            var model = new GuestReservationViewModel
                 {
                     CheckInDate = DateTime.Today,
                     CheckOutDate = DateTime.Today.AddDays(1),
@@ -100,7 +123,17 @@ namespace HotelManagementERP.Controllers
         public async Task<IActionResult> RecommendedRooms(GuestReservationViewModel model)
         {
             if (!ModelState.IsValid)
+            {
+                LoadTurnstileSiteKey();
                 return View("Reservation", model);
+            }
+
+            if (!await ValidateTurnstileAsync())
+            {
+                ModelState.AddModelError("", "Security verification failed. Please try again.");
+                LoadTurnstileSiteKey();
+                return View("Reservation", model);
+            }
 
             var settings = await _context.HotelSettings.FirstAsync();
 
@@ -170,174 +203,130 @@ namespace HotelManagementERP.Controllers
                 .ThenBy(x => x.DownPayment)
                 .ToList());
         }
+        private async Task LoadReservationSummaryData(int roomId)
+        {
+            var room = await _context.Rooms
+                .Include(x => x.RoomType)
+                .FirstOrDefaultAsync(x => x.Id == roomId);
+
+            ViewBag.Room = room;
+
+            if (room != null)
+                ViewBag.DownPayment = await CalculateDownPayment(room.Price);
+
+            LoadTurnstileSiteKey();
+        }
+
 
         // Reservation Summary
 
         [HttpPost]
-            [ValidateAntiForgeryToken]
-            public async Task<IActionResult> ReservationSummary(
-                ReservationSummaryViewModel model)
-            {
-                var room = await _context.Rooms
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ReservationSummary(ReservationSummaryViewModel model)
+        {
+            await LoadReservationSummaryData(model.RoomId);
 
-                    .Include(x => x.RoomType)
-
-                    .FirstOrDefaultAsync(x => x.Id == model.RoomId);
-
-                if (room == null)
-                    return NotFound();
-
-            ViewBag.Room = room;
-
-            ViewBag.DownPayment =
-                await CalculateDownPayment(room.Price);
+            if (ViewBag.Room == null)
+                return NotFound();
 
             return View(model);
+        }
+
+        // Confirm Reservation
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ConfirmReservation(ReservationSummaryViewModel model)
+        {
+            if (!await ValidateTurnstileAsync())
+            {
+                ModelState.AddModelError("", "Security verification failed. Please try again.");
+                await LoadReservationSummaryData(model.RoomId);
+                return View("ReservationSummary", model);
             }
 
-            // Confirm Reservation
-            [HttpPost]
-            [ValidateAntiForgeryToken]
-            public async Task<IActionResult> ConfirmReservation(
-                ReservationSummaryViewModel model)
+            if (!ModelState.IsValid)
             {
-                if (!ModelState.IsValid)
-                {
-                    var room = await _context.Rooms
-                        .Include(x => x.RoomType)
-                        .FirstOrDefaultAsync(x => x.Id == model.RoomId);
+                await LoadReservationSummaryData(model.RoomId);
+                return View("ReservationSummary", model);
+            }
 
-                    ViewBag.Room = room;
+            var roomEntity = await _context.Rooms
+                .Include(x => x.RoomType)
+                .FirstOrDefaultAsync(x => x.Id == model.RoomId);
 
-                    return View("ReservationSummary", model);
-                }
+            if (roomEntity == null)
+                return NotFound();
 
-                var roomEntity = await _context.Rooms
-                    .Include(x => x.RoomType)
-                    .FirstOrDefaultAsync(x => x.Id == model.RoomId);
+            if (model.CheckOutDate <= model.CheckInDate)
+            {
+                ModelState.AddModelError("", "Check-out date must be after check-in date.");
+                await LoadReservationSummaryData(model.RoomId);
+                return View("ReservationSummary", model);
+            }
 
-                if (roomEntity == null)
-                    return NotFound();
-
-            // Check room availability
-
-            bool roomUnavailable = await _context.Reservations
-
-                .AnyAsync(x =>
-
-                    x.RoomId == model.RoomId &&
-
-                    x.Status != "Cancelled" &&
-
-                    model.CheckInDate < x.CheckOutDate &&
-
-                    model.CheckOutDate > x.CheckInDate);
+            bool roomUnavailable = await _context.Reservations.AnyAsync(x =>
+                x.RoomId == model.RoomId &&
+                x.Status != "Cancelled" &&
+                model.CheckInDate < x.CheckOutDate &&
+                model.CheckOutDate > x.CheckInDate);
 
             if (roomUnavailable)
             {
-                ModelState.AddModelError(
-                    "",
-                    "The selected room is no longer available for your chosen dates.");
-
-                ViewBag.Room = roomEntity;
-
-                ViewBag.DownPayment =
-                    await CalculateDownPayment(roomEntity.Price);
-
+                ModelState.AddModelError("", "The selected room is no longer available for your chosen dates.");
+                await LoadReservationSummaryData(model.RoomId);
                 return View("ReservationSummary", model);
             }
 
             var guest = await _context.Guests
-                    .FirstOrDefaultAsync(x => x.Email == model.Email);
+                .FirstOrDefaultAsync(x => x.Email == model.Email);
 
-                if (guest == null)
-                {
-                    guest = new Models.Guest.Guest
-                    {
-                        FirstName = model.FirstName,
-                        LastName = model.LastName,
-                        Email = model.Email,
-                        ContactNumber = model.ContactNumber,
-                        Address = model.Address,
-                        CreatedDate = DateTime.Now
-                    };
-
-                    _context.Guests.Add(guest);
-
-                    await _context.SaveChangesAsync();
-                }
-
-                decimal totalAmount =
-                    roomEntity.Price *
-                    (decimal)(model.CheckOutDate.Date - model.CheckInDate.Date).TotalDays;
-
-            decimal downPayment = await CalculateDownPayment(roomEntity.Price);
-
-            if (model.CheckOutDate <= model.CheckInDate)
+            if (guest == null)
             {
-                ModelState.AddModelError(
-                    "",
-                    "Check-out date must be after check-in date.");
-
-                ViewBag.Room = roomEntity;
-
-                ViewBag.DownPayment =
-                    await CalculateDownPayment(roomEntity.Price);
-
-                return View("ReservationSummary", model);
-            }
-
-            var reservation = new Models.Reservation.Reservation
+                guest = new Models.Guest.Guest
                 {
-                    ReservationNumber =
-                        $"RSV-{DateTime.Now:yyyyMMddHHmmss}",
-
-                    GuestId = guest.Id,
-
-                    RoomId = roomEntity.Id,
-
-                    CheckInDate = model.CheckInDate,
-
-                    CheckOutDate = model.CheckOutDate,
-
-                    Adults = model.Adults,
-
-                    Children = model.Children,
-
-                    SpecialRequest = model.SpecialRequest,
-
-                    Status = "Pending",
-
-                    TotalAmount = totalAmount,
-
-                    DownPayment = downPayment,
-
-                    PaymentStatus = "Pending",
-
-                    ReservationSource = "Online",
-
-                    CreatedDate = DateTime.Now,
-                    PaymentDueDate = DateTime.Now.AddMinutes(30),
-
-                    CreatedBy = "Guest"
+                    FirstName = model.FirstName,
+                    LastName = model.LastName,
+                    Email = model.Email,
+                    ContactNumber = model.ContactNumber,
+                    Address = model.Address,
+                    CreatedDate = DateTime.Now
                 };
 
-            _context.Reservations.Add(reservation);
+                _context.Guests.Add(guest);
+                await _context.SaveChangesAsync();
+            }
 
+            decimal totalAmount = roomEntity.Price * (decimal)(model.CheckOutDate.Date - model.CheckInDate.Date).TotalDays;
+            decimal downPayment = await CalculateDownPayment(roomEntity.Price);
+
+            var reservation = new Models.Reservation.Reservation
+            {
+                ReservationNumber = $"RSV-{DateTime.Now:yyyyMMddHHmmss}",
+                GuestId = guest.Id,
+                RoomId = roomEntity.Id,
+                CheckInDate = model.CheckInDate,
+                CheckOutDate = model.CheckOutDate,
+                Adults = model.Adults,
+                Children = model.Children,
+                SpecialRequest = model.SpecialRequest,
+                Status = "Pending",
+                TotalAmount = totalAmount,
+                DownPayment = downPayment,
+                PaymentStatus = "Pending",
+                ReservationSource = "Online",
+                CreatedDate = DateTime.Now,
+                PaymentDueDate = DateTime.Now.AddMinutes(30),
+                CreatedBy = "Guest"
+            };
+
+            _context.Reservations.Add(reservation);
             await _context.SaveChangesAsync();
 
-            await _realtimeNotifier.ReservationStatusUpdated(
-                reservation.Id,
-                reservation.Status);
+            await _realtimeNotifier.ReservationStatusUpdated(reservation.Id, reservation.Status);
 
             TempData["Success"] = "Reservation created successfully.";
 
-            return RedirectToAction(
-                nameof(ReservationCreated),
-                new
-                {
-                    reservationId = reservation.Id
-                });
+            return RedirectToAction(nameof(ReservationCreated), new { reservationId = reservation.Id });
         }
         // Reservation Created
         [HttpGet]
@@ -366,38 +355,32 @@ namespace HotelManagementERP.Controllers
             }
 
 
-            // ABOUT
-
-
-            [HttpGet]
-            public IActionResult About()
-            {
-
-                
-                return View();
-            }
-
-            // CONTACT
-      
-
-            [HttpGet]
-            public IActionResult Contact()
-            {
-                return View();
-            }
 
         [HttpGet]
         public IActionResult ReservationStatus()
+
         {
+            LoadTurnstileSiteKey();
             return View(new ReservationStatusSearchViewModel());
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [EnableRateLimiting("ReservationStatusLimit")]
         public async Task<IActionResult> ReservationStatus(ReservationStatusSearchViewModel model)
         {
             if (!ModelState.IsValid)
+            {
+                LoadTurnstileSiteKey();
                 return View(model);
+            }
+
+            if (!await ValidateTurnstileAsync())
+            {
+                ModelState.AddModelError("", "Security verification failed. Please try again.");
+                LoadTurnstileSiteKey();
+                return View(model);
+            }
 
             var reservationNumber = model.ReservationNumber.Trim().ToUpperInvariant();
             var email = model.Email.Trim().ToLowerInvariant();
@@ -417,7 +400,7 @@ namespace HotelManagementERP.Controllers
                 ModelState.AddModelError(
                     "",
                     "No reservation was found using the provided reservation number and email address.");
-
+                LoadTurnstileSiteKey();
                 return View(model);
             }
 
@@ -435,6 +418,7 @@ namespace HotelManagementERP.Controllers
                 CheckInReminder = "Please check in before 2:00 PM on your scheduled check-in date."
             };
 
+            LoadTurnstileSiteKey();
             return View(model);
         }
     }

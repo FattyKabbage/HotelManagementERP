@@ -6,245 +6,356 @@
 }
 
 <div class="container py-5">
-
     <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="card border-0 shadow-sm guest-reservation-card">
+                <div class="card-header bg-white border-0 p-4">
+                    <span class="text-muted small">
+                        <i class="bi bi-calendar-check"></i>
+                        Online Reservation
+                    </span>
 
-        <div class="col-lg-8">
-
-            <div class="card border-0 shadow-sm">
-
-                <div class="card-header bg-white">
-
-                    <h2 class="mb-1">
-
+                    <h2 class="mb-1 mt-2">
                         Book Your Stay
-
                     </h2>
 
                     <small class="text-muted">
-
                         Complete the form below to find the best room for your stay.
-
                     </small>
-
                 </div>
 
-                <div class="card-body">
-
+                <div class="card-body p-4">
                     <form asp-action="RecommendedRooms"
-                          method="post">
+                          method="post"
+                          autocomplete="off">
 
                         @Html.AntiForgeryToken()
 
-                        <h5 class="mb-3">
+                        <div asp-validation-summary="ModelOnly"
+                             class="alert alert-danger validation-summary"
+                             role="alert"></div>
 
-                            Stay Information
+                        <div class="guest-form-section">
+                            <h5 class="mb-3">
+                                Stay Information
+                            </h5>
 
-                        </h5>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label asp-for="CheckInDate" class="form-label">
+                                        Check-in Date <span class="text-danger">*</span>
+                                    </label>
 
-                        <div class="row">
+                                    <input asp-for="CheckInDate"
+                                           type="date"
+                                           class="form-control"
+                                           min="@DateTime.Today.ToString("yyyy-MM-dd")" />
 
-                            <div class="col-md-6 mb-3">
+                                    <span asp-validation-for="CheckInDate"
+                                          class="text-danger small"></span>
+                                </div>
 
-                                <label asp-for="CheckInDate"></label>
+                                <div class="col-md-6">
+                                    <label asp-for="CheckOutDate" class="form-label">
+                                        Check-out Date <span class="text-danger">*</span>
+                                    </label>
 
-                                <input asp-for="CheckInDate"
-                                       type="date"
-                                       class="form-control" />
+                                    <input asp-for="CheckOutDate"
+                                           type="date"
+                                           class="form-control"
+                                           min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" />
 
+                                    <span asp-validation-for="CheckOutDate"
+                                          class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="Adults" class="form-label">
+                                        Adults <span class="text-danger">*</span>
+                                    </label>
+
+                                    <input asp-for="Adults"
+                                           type="number"
+                                           min="1"
+                                           max="10"
+                                           class="form-control"
+                                           placeholder="Example: 2"
+                                           data-clear-placeholder="true" />
+
+                                    <span asp-validation-for="Adults"
+                                          class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="Children" class="form-label">
+                                        Children <span class="text-danger">*</span>
+                                    </label>
+
+                                    <input asp-for="Children"
+                                           type="number"
+                                           min="0"
+                                           max="10"
+                                           class="form-control"
+                                           placeholder="Example: 1"
+                                           data-clear-placeholder="true" />
+
+                                    <span asp-validation-for="Children"
+                                          class="text-danger small"></span>
+                                </div>
                             </div>
-
-                            <div class="col-md-6 mb-3">
-
-                                <label asp-for="CheckOutDate"></label>
-
-                                <input asp-for="CheckOutDate"
-                                       type="date"
-                                       class="form-control" />
-
-                            </div>
-
-                            <div class="col-md-6 mb-3">
-
-                                <label asp-for="Adults"></label>
-
-                                <input asp-for="Adults"
-                                       class="form-control" />
-
-                            </div>
-
-                            <div class="col-md-6 mb-3">
-
-                                <label asp-for="Children"></label>
-
-                                <input asp-for="Children"
-                                       class="form-control" />
-
-                            </div>
-
                         </div>
 
                         <hr />
 
-                        <h5 class="mb-3">
+                        <div class="guest-form-section">
+                            <h5 class="mb-3">
+                                Room Preferences
+                            </h5>
 
-                            Room Preferences
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label asp-for="SmokingPreference" class="form-label">
+                                        Smoking Preference
+                                    </label>
 
-                        </h5>
+                                    <select asp-for="SmokingPreference"
+                                            class="form-select">
+                                        <option value="false">Non-Smoking</option>
+                                        <option value="true">Smoking</option>
+                                    </select>
 
-                        <div class="row">
+                                    <span asp-validation-for="SmokingPreference"
+                                          class="text-danger small"></span>
+                                </div>
 
-                            <div class="col-md-4 mb-3">
+                                <div class="col-md-4">
+                                    <label asp-for="PreferredBedType" class="form-label">
+                                        Preferred Bed Type
+                                    </label>
 
-                                <label asp-for="SmokingPreference"></label>
+                                    <select asp-for="PreferredBedType"
+                                            class="form-select">
+                                        <option value="">Any</option>
+                                        <option>Single Bed</option>
+                                        <option>Double Bed</option>
+                                        <option>Queen Bed</option>
+                                        <option>King Bed</option>
+                                    </select>
 
-                                <select asp-for="SmokingPreference"
-                                        class="form-select">
+                                    <span asp-validation-for="PreferredBedType"
+                                          class="text-danger small"></span>
+                                </div>
 
-                                    <option value="false">Non-Smoking</option>
+                                <div class="col-md-4">
+                                    <label asp-for="PreferredViewType" class="form-label">
+                                        Preferred View Type
+                                    </label>
 
-                                    <option value="true">Smoking</option>
+                                    <select asp-for="PreferredViewType"
+                                            class="form-select">
+                                        <option value="">Any</option>
+                                        <option>City View</option>
+                                        <option>Garden View</option>
+                                        <option>Pool View</option>
+                                        <option>Sea View</option>
+                                    </select>
 
-                                </select>
-
+                                    <span asp-validation-for="PreferredViewType"
+                                          class="text-danger small"></span>
+                                </div>
                             </div>
-
-                            <div class="col-md-4 mb-3">
-
-                                <label asp-for="PreferredBedType"></label>
-
-                                <select asp-for="PreferredBedType"
-                                        class="form-select">
-
-                                    <option value="">Any</option>
-
-                                    <option>Single Bed</option>
-
-                                    <option>Double Bed</option>
-
-                                    <option>Queen Bed</option>
-
-                                    <option>King Bed</option>
-
-                                </select>
-
-                            </div>
-
-                            <div class="col-md-4 mb-3">
-
-                                <label asp-for="PreferredViewType"></label>
-
-                                <select asp-for="PreferredViewType"
-                                        class="form-select">
-
-                                    <option value="">Any</option>
-
-                                    <option>City View</option>
-
-                                    <option>Garden View</option>
-
-                                    <option>Pool View</option>
-
-                                    <option>Sea View</option>
-
-                                </select>
-
-                            </div>
-
                         </div>
 
                         <hr />
 
-                        <h5 class="mb-3">
+                        <div class="guest-form-section">
+                            <h5 class="mb-3">
+                                Guest Information
+                            </h5>
 
-                            Guest Information
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label asp-for="FirstName" class="form-label">
+                                        First Name <span class="text-danger">*</span>
+                                    </label>
 
-                        </h5>
+                                    <input asp-for="FirstName"
+                                           class="form-control"
+                                           maxlength="50"
+                                           placeholder="Example: Michael"
+                                           data-clear-placeholder="true"
+                                           autocomplete="given-name" />
 
-                        <div class="row">
+                                    <span asp-validation-for="FirstName"
+                                          class="text-danger small"></span>
+                                </div>
 
-                            <div class="col-md-6 mb-3">
+                                <div class="col-md-6">
+                                    <label asp-for="LastName" class="form-label">
+                                        Last Name <span class="text-danger">*</span>
+                                    </label>
 
-                                <label asp-for="FirstName"></label>
+                                    <input asp-for="LastName"
+                                           class="form-control"
+                                           maxlength="50"
+                                           placeholder="Example: Jordan"
+                                           data-clear-placeholder="true"
+                                           autocomplete="family-name" />
 
-                                <input asp-for="FirstName"
-                                       class="form-control" />
+                                    <span asp-validation-for="LastName"
+                                          class="text-danger small"></span>
+                                </div>
 
+                                <div class="col-md-6">
+                                    <label asp-for="Email" class="form-label">
+                                        Email Address <span class="text-danger">*</span>
+                                    </label>
+
+                                    <input asp-for="Email"
+                                           type="email"
+                                           class="form-control"
+                                           maxlength="100"
+                                           placeholder="Example: juan@email.com"
+                                           data-clear-placeholder="true"
+                                           autocomplete="email" />
+
+                                    <span asp-validation-for="Email"
+                                          class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="ContactNumber" class="form-label">
+                                        Contact Number <span class="text-danger">*</span>
+                                    </label>
+
+                                    <input asp-for="ContactNumber"
+                                           type="tel"
+                                           class="form-control"
+                                           maxlength="10"
+                                           minlength="10"
+                                           inputmode="numeric"
+                                           pattern="[0-9]{10}"
+                                           placeholder="Example: 9123456789"
+                                           data-clear-placeholder="true"
+                                           autocomplete="tel" />
+
+                                    <span asp-validation-for="ContactNumber"
+                                          class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-12">
+                                    <label asp-for="Address" class="form-label">
+                                        Address <span class="text-danger">*</span>
+                                    </label>
+
+                                    <textarea asp-for="Address"
+                                              rows="2"
+                                              maxlength="255"
+                                              class="form-control"
+                                              placeholder="Example: Angeles City, Pampanga"
+                                              data-clear-placeholder="true"
+                                              autocomplete="street-address"></textarea>
+
+                                    <span asp-validation-for="Address"
+                                          class="text-danger small"></span>
+                                </div>
                             </div>
-
-                            <div class="col-md-6 mb-3">
-
-                                <label asp-for="LastName"></label>
-
-                                <input asp-for="LastName"
-                                       class="form-control" />
-
-                            </div>
-
-                            <div class="col-md-6 mb-3">
-
-                                <label asp-for="Email"></label>
-
-                                <input asp-for="Email"
-                                       class="form-control" />
-
-                            </div>
-
-                            <div class="col-md-6 mb-3">
-
-                                <label asp-for="ContactNumber"></label>
-
-                                <input asp-for="ContactNumber"
-                                       class="form-control" />
-
-                            </div>
-
-                            <div class="col-12 mb-3">
-
-                                <label asp-for="Address"></label>
-
-                                <textarea asp-for="Address"
-                                          rows="2"
-                                          class="form-control"></textarea>
-
-                            </div>
-
                         </div>
 
                         <hr />
 
-                        <h5 class="mb-3">
-
-                            Additional Request
-
-                        </h5>
-
-                        <div class="mb-4">
+                        <div class="guest-form-section">
+                            <h5 class="mb-3">
+                                Additional Request
+                            </h5>
 
                             <textarea asp-for="SpecialRequest"
                                       rows="4"
-                                      class="form-control"></textarea>
+                                      maxlength="500"
+                                      class="form-control"
+                                      placeholder="Example: Early check-in request, extra pillows, or no special request"
+                                      data-clear-placeholder="true"></textarea>
 
+                            <span asp-validation-for="SpecialRequest"
+                                  class="text-danger small"></span>
+
+                            <small class="text-muted">
+                                Optional. Maximum of 500 characters.
+                            </small>
                         </div>
 
-                        <div class="text-end">
+                        @if (!string.IsNullOrWhiteSpace(ViewBag.TurnstileSiteKey as string))
+                        {
+                            <div class="guest-turnstile-wrap">
+                                <div class="cf-turnstile"
+                                     data-sitekey="@ViewBag.TurnstileSiteKey"
+                                     data-theme="light"></div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-warning mt-3">
+                                Security verification is not configured.
+                            </div>
+                        }
 
-                            <button class="btn btn-book px-5">
-
+                        <div class="text-end mt-4">
+                            <button type="submit"
+                                    class="btn btn-book px-5">
                                 Continue
-
+                                <i class="bi bi-arrow-right"></i>
                             </button>
-
                         </div>
-
                     </form>
-
                 </div>
-
             </div>
-
         </div>
-
     </div>
-
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const checkIn = document.querySelector("[name='CheckInDate']");
+            const checkOut = document.querySelector("[name='CheckOutDate']");
+            const contact = document.querySelector("[name='ContactNumber']");
+
+            if (checkIn && checkOut) {
+                checkIn.addEventListener("change", function() {
+                    if (!checkIn.value)
+                        return;
+
+                    const checkInDate = new Date(checkIn.value);
+                    checkInDate.setDate(checkInDate.getDate() + 1);
+
+                    const minCheckOut = checkInDate.toISOString().split("T")[0];
+                    checkOut.min = minCheckOut;
+
+                    if (checkOut.value && checkOut.value <= checkIn.value)
+                        checkOut.value = minCheckOut;
+                });
+            }
+
+            if (contact) {
+                contact.addEventListener("input", function() {
+                    contact.value = contact.value.replace(/\D/g, "").slice(0, 10);
+                });
+            }
+
+            document.querySelectorAll("[data-clear-placeholder='true']").forEach(function(input) {
+                const placeholder = input.getAttribute("placeholder");
+
+                input.addEventListener("focus", function() {
+                    input.setAttribute("placeholder", "");
+                });
+
+                input.addEventListener("blur", function() {
+                    if (!input.value.trim())
+                        input.setAttribute("placeholder", placeholder);
+                });
+            });
+        });
+    </script>
+}

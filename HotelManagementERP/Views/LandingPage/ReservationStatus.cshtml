@@ -69,6 +69,20 @@
                               class="text-danger small"></span>
                     </div>
                 </div>
+                @if (!string.IsNullOrWhiteSpace(ViewBag.TurnstileSiteKey as string))
+                {
+                    <div class="guest-turnstile-wrap">
+                        <div class="cf-turnstile"
+                             data-sitekey="@ViewBag.TurnstileSiteKey"
+                             data-theme="light"></div>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        Security verification is not configured.
+                    </div>
+                }
 
                 <button type="submit"
                         class="btn rsv-submit-btn">
